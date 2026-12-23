@@ -1,4 +1,4 @@
-const cabinetKinds={logique:'Logique',cryptographie:'Cryptographie',observation:'Observation',deduction:'Déduction',enquete:'Enquêtes'};
+const cabinetKinds={logique:'Logique',cryptographie:'Cryptographie',observation:'Observation',deduction:'Déduction',enquete:'Enquêtes',rebus:'Rébus'};
 async function cabinetEnigmes(){
  clearInterval(arenaTimer);msg('');
  v.innerHTML='<div class="cabinet"><div class="cabinet-intro"><small>REGISTRE CONFIDENTIEL · LE CERCLE</small><div class="cabinet-seal" aria-hidden="true">✧</div><h2>Le Cabinet des énigmes</h2><p class="cabinet-quote">« Le savoir ouvre des portes que la force ne saurait franchir. »</p><p>— L’Archiviste</p></div><div id="cabinetBody">Ouverture du registre…</div></div>';
