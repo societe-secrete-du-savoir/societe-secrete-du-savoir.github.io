@@ -1,0 +1,18 @@
+/* Charte des registres */
+body{background:radial-gradient(ellipse at 50% 0,#f8f2e4,#e5d8bf);background-attachment:fixed}
+#view{position:relative;background:radial-gradient(ellipse at center,#fbf5e6 25%,#eee0c4 100%);border:4px double #a58c61;box-shadow:0 8px 26px #49351c20,inset 0 0 24px #a88a4930;padding:clamp(20px,5vw,40px)}
+#view::before,#view::after{content:"✦";display:block;text-align:center;color:#927447;font-size:20px;line-height:1;margin:0 auto 18px;pointer-events:none}
+#view::after{margin:22px auto 0}
+#view h2{color:#493724}
+#view button.primary{background:linear-gradient(#813b42,#60252e);border:1px solid #a68a58;color:#fff4dc;box-shadow:0 2px 4px #49351c26}
+#view button:not(.primary){background:#f8eed9;border-color:#b9a17a}
+#view fieldset{min-width:0;border:1px solid #b9a17a;padding:12px;margin:12px 0}
+#view legend{color:#735734;padding:0 8px;font-family:"IM Fell English",Georgia,serif;font-size:21px}
+#view select{background:#fcf4e3;border-color:#b9a17a}
+.discipline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px}
+.discipline-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:84px;margin:0;padding:10px 5px;border:1px solid #b9a17a;background:#f8eed9;cursor:pointer;line-height:1.35;font-size:13px}
+.discipline-card input{position:absolute;opacity:0;width:1px;height:1px}
+.discipline-card:has(input:checked){background:#dfcba2;outline:2px solid #84623c;outline-offset:-3px}
+.discipline-card:focus-within{outline:2px solid #702e36}
+.discipline-symbol{font:29px Georgia,serif;color:#795b35;margin-bottom:6px}
+@media(max-width:480px){.discipline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
