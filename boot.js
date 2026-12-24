@@ -24,4 +24,4 @@ async function showMissivePopups(rows,uid){
  }
 }
 
-function distinctionMissive(kind){const code=kind.slice(12);const title=honorCatalog.find(x=>x[0]===code)?.[1]||code;return 'Le Cercle reconnaît votre accomplissement : '+title+'. Nouveau titre honorifique débloqué.'}
+function distinctionMissive(kind){if(kind==='distinction:elu_coeur')return 'Une distinction unique vous a été décernée : L’Élu du Cœur. Il est des distinctions que seul le cœur peut décerner.';const code=kind.slice(12);const title=honorCatalog.find(x=>x[0]===code)?.[1]||code;return 'Le Cercle reconnaît votre accomplissement : '+title+'. Nouveau titre honorifique débloqué.'}
