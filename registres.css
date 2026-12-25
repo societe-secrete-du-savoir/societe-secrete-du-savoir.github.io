@@ -16,3 +16,16 @@ body{background:radial-gradient(ellipse at 50% 0,#f8f2e4,#e5d8bf);background-att
 .discipline-card:focus-within{outline:2px solid #702e36}
 .discipline-symbol{font:29px Georgia,serif;color:#795b35;margin-bottom:6px}
 @media(max-width:480px){.discipline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Sélection indépendante des niveaux de difficulté dans les Épreuves. */
+#view .quiz-difficulties .difficulty-hint{margin:0 0 10px;font-size:13px}
+.quiz-difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quiz-difficulty-option{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;margin:0;padding:8px 6px;text-align:center;border:1px solid #b9a17a;border-radius:4px;background:#fcf4e3;color:#493724;font-size:14px;cursor:pointer}
+.quiz-difficulty-option input{flex:0 0 auto;width:18px;height:18px;margin:0;padding:0;accent-color:#795b35}
+.quiz-difficulty-option:has(input:checked){background:#dfcba2;border-color:#84623c;font-weight:700}
+.quiz-difficulty-option:focus-within{outline:2px solid #702e36;outline-offset:2px}
+#view #difficultyError{margin:9px 0 0;font-size:13px}
+:root[data-theme="dark"] #view .quiz-difficulty-option{background:var(--night-control);border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] #view .quiz-difficulty-option:has(input:checked){background:#3e493a;border-color:var(--night-gold);color:var(--ink)}
+:root[data-theme="dark"] #view .quiz-difficulty-option:focus-within{outline-color:var(--night-gold)}
+@media(max-width:480px){.quiz-difficulty-option{flex-direction:column;gap:5px;min-height:64px;font-size:13px;padding:8px 3px}}
