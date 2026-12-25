@@ -40,6 +40,7 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
 :root[data-theme="dark"] #missiveToastStack section p,:root[data-theme="dark"] #missiveToastStack section button{color:var(--ink)!important}
 :root[data-theme="dark"] #missiveToastStack section small{color:var(--night-gold)!important}
 :root[data-theme="dark"] ::selection{background:#756044;color:#fff4dc}
+.streak-indicator{font-weight:bold;font-size:0.93em;color:var(--ink);margin:10px auto}.streak-indicator[data-active="true"]{color:#816020}:root[data-theme="dark"] .streak-indicator[data-active="true"]{color:var(--night-gold)}
 </style></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small><br><button type="button" id="themeGuestToggle">☾ Mode sombre</button></header><nav id="nav" hidden aria-label="Navigation du Cercle"><button id="menuToggle" aria-expanded="false" aria-controls="menuLinks" type="button">☰ Le Vestibule</button><div id="menuLinks" hidden><button onclick="home()">Accueil</button><button onclick="quiz()">Épreuves</button><button onclick="alliance()">Le Pacte</button><button onclick="ranking(true)">Le Concordat</button><button onclick="ranking()">Panthéon</button><button onclick="conclaveMenu()">Le Conclave</button><button onclick="arena()">L’Arène</button><button onclick="symbiosis()">La Symbiose</button><button id="notificationBell" onclick="notificationPage()">✉ Les Missives</button><button onclick="missivePage()">La Missive du soir</button><button onclick="archives()">Archives</button><button onclick="cabinetEnigmes()">Le Cabinet des énigmes</button><button onclick="memberCard()">Ma carte de membre</button><button onclick="rulesPage()">Les règles du Cercle</button><button type="button" id="themeMenuToggle">☾ Mode sombre</button></div></nav><p id="notice" role="status"></p><section id="view">Ouverture du registre…</section></main><script>
 (function(){
  const root=document.documentElement;
@@ -61,11 +62,11 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
  window.addEventListener('storage',function(event){if(event.key==='cercle-theme')render(event.newValue==='dark');});
  render(root.dataset.theme==='dark');
 })();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261225-missive"></script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261225-streak"></script>
 <script src="./alliances.js"></script>
-<script src="./navigation.js?v=20261223-16"></script>
+<script src="./navigation.js?v=20261225-streak"></script>
 <script src="./duels.js?v=20261223-10"></script>
 <script src="./profiles.js?v=20261224-heart"></script>
-<script src="./symbiosis.js?v=20261223-27"></script>
+<script src="./symbiosis.js?v=20261225-streak"></script>
 <script src="./enigmes.js?v=4"></script>
-<script src="./conclave.js?v=20261223-19"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./boot.js?v=20261224-heart"></script></body></html>
+<script src="./conclave.js?v=20261225-streak"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./boot.js?v=20261224-heart"></script></body></html>
