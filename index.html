@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Cercle</title><script>
 /* Apply the saved theme before the first paint. */
 (function(){try{if(localStorage.getItem('cercle-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}})();
-</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./enigmes.css?v=1"><link rel="stylesheet" href="./registres.css?v=1"><link rel="manifest" href="./missive.webmanifest"><meta name="theme-color" content="#211d18"><style id="cercle-theme-css">
+</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet"><link rel="stylesheet" href="./style.css?v=20261225-vestibule"><link rel="stylesheet" href="./enigmes.css?v=1"><link rel="stylesheet" href="./registres.css?v=1"><link rel="manifest" href="./missive.webmanifest"><meta name="theme-color" content="#211d18"><style id="cercle-theme-css">
 /* The night register: overrides only when explicitly selected. */
 #themeGuestToggle{margin:12px auto 0;font-size:12px;padding:8px 14px;min-height:44px}
 body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
@@ -41,7 +41,46 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
 :root[data-theme="dark"] #missiveToastStack section small{color:var(--night-gold)!important}
 :root[data-theme="dark"] ::selection{background:#756044;color:#fff4dc}
 .streak-indicator{font-weight:bold;font-size:0.93em;color:var(--ink);margin:10px auto}.streak-indicator[data-active="true"]{color:#816020}:root[data-theme="dark"] .streak-indicator[data-active="true"]{color:var(--night-gold)}
-</style></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small><br><button type="button" id="themeGuestToggle">☾ Mode sombre</button></header><nav id="nav" hidden aria-label="Navigation du Cercle"><button id="menuToggle" aria-expanded="false" aria-controls="menuLinks" type="button">☰ Le Vestibule</button><div id="menuLinks" hidden><button onclick="home()">Accueil</button><button onclick="quiz()">Épreuves</button><button onclick="alliance()">Le Pacte</button><button onclick="ranking(true)">Le Concordat</button><button onclick="ranking()">Panthéon</button><button onclick="conclaveMenu()">Le Conclave</button><button onclick="arena()">L’Arène</button><button onclick="symbiosis()">La Symbiose</button><button id="notificationBell" onclick="notificationPage()">✉ Les Missives</button><button onclick="missivePage()">La Missive du soir</button><button onclick="archives()">Archives</button><button onclick="cabinetEnigmes()">Le Cabinet des énigmes</button><button onclick="memberCard()">Ma carte de membre</button><button onclick="rulesPage()">Les règles du Cercle</button><button type="button" id="themeMenuToggle">☾ Mode sombre</button></div></nav><p id="notice" role="status"></p><section id="view">Ouverture du registre…</section></main><script>
+</style></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small><br><button type="button" id="themeGuestToggle">☾ Mode sombre</button></header><nav id="nav" hidden aria-label="Navigation du Cercle">
+ <div class="vestibule-bar">
+  <button id="menuToggle" aria-expanded="false" aria-controls="menuLinks" type="button"><span aria-hidden="true">☰</span> Vestibule</button>
+  <div class="vestibule-shortcuts">
+   <button type="button" class="nav-shortcut" onclick="home()">Accueil</button>
+   <button type="button" class="nav-shortcut nav-play" onclick="playHub()">Jouer</button>
+   <button type="button" id="notificationBell" aria-label="Les Missives" title="Les Missives" onclick="notificationPage()"><span aria-hidden="true" class="nav-mail-icon">✉</span><span class="nav-mail-label">Missives</span><span class="nav-unread" hidden></span></button>
+  </div>
+ </div>
+ <div id="menuLinks" hidden role="region" aria-label="Rubriques du Vestibule">
+  <div class="vestibule-group" role="group" aria-labelledby="vestibule-play-title">
+   <div class="vestibule-heading" id="vestibule-play-title">Jouer</div>
+   <div class="vestibule-grid">
+    <button type="button" onclick="quiz()"><span class="nav-name">Les Épreuves</span><span class="nav-hint">Quiz solo</span></button>
+    <button type="button" onclick="conclaveMenu()"><span class="nav-name">Le Conclave</span><span class="nav-hint">Multijoueur</span></button>
+    <button type="button" onclick="arena()"><span class="nav-name">L’Arène</span><span class="nav-hint">Duel</span></button>
+    <button type="button" onclick="symbiosis()"><span class="nav-name">La Symbiose</span><span class="nav-hint">Coopération à deux</span></button>
+    <button type="button" onclick="cabinetEnigmes()"><span class="nav-name">Le Cabinet</span><span class="nav-hint">Énigmes</span></button>
+   </div>
+  </div>
+  <div class="vestibule-group" role="group" aria-labelledby="vestibule-progress-title">
+   <div class="vestibule-heading" id="vestibule-progress-title">Classements et profil</div>
+   <div class="vestibule-grid">
+    <button type="button" onclick="ranking()"><span class="nav-name">Le Panthéon</span><span class="nav-hint">Membres</span></button>
+    <button type="button" onclick="ranking(true)"><span class="nav-name">Le Concordat</span><span class="nav-hint">Alliances</span></button>
+    <button type="button" onclick="alliance()"><span class="nav-name">Le Pacte</span><span class="nav-hint">Mon alliance</span></button>
+    <button type="button" onclick="memberCard()"><span class="nav-name">Carte de membre</span><span class="nav-hint">Mon profil</span></button>
+   </div>
+  </div>
+  <div class="vestibule-group" role="group" aria-labelledby="vestibule-discover-title">
+   <div class="vestibule-heading" id="vestibule-discover-title">Découvrir</div>
+   <div class="vestibule-grid">
+    <button type="button" onclick="missivePage()"><span class="nav-name">Missive du soir</span><span class="nav-hint">Lecture quotidienne</span></button>
+    <button type="button" onclick="archives()"><span class="nav-name">Archives</span><span class="nav-hint">Sources et Iconothèque</span></button>
+    <button type="button" onclick="rulesPage()"><span class="nav-name">Règles du Cercle</span><span class="nav-hint">Comment jouer</span></button>
+    <button type="button" id="themeMenuToggle">☾ Mode sombre</button>
+   </div>
+  </div>
+ </div>
+</nav><p id="notice" role="status"></p><section id="view">Ouverture du registre…</section></main><script>
 (function(){
  const root=document.documentElement;
  const buttons=[document.getElementById('themeGuestToggle'),document.getElementById('themeMenuToggle')];
@@ -64,9 +103,9 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
 })();
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261225-streak"></script>
 <script src="./alliances.js"></script>
-<script src="./navigation.js?v=20261225-streak"></script>
+<script src="./navigation.js?v=20261225-vestibule"></script>
 <script src="./duels.js?v=20261223-10"></script>
 <script src="./profiles.js?v=20261224-heart"></script>
 <script src="./symbiosis.js?v=20261225-streak"></script>
 <script src="./enigmes.js?v=4"></script>
-<script src="./conclave.js?v=20261225-streak"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./boot.js?v=20261224-heart"></script></body></html>
+<script src="./conclave.js?v=20261225-streak"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./boot.js?v=20261225-vestibule"></script></body></html>
