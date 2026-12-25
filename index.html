@@ -1,4 +1,67 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Cercle</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./enigmes.css?v=1"><link rel="stylesheet" href="./registres.css?v=1"><link rel="manifest" href="./missive.webmanifest"><meta name="theme-color" content="#211d18"></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small></header><nav id="nav" hidden aria-label="Navigation du Cercle"><button id="menuToggle" aria-expanded="false" aria-controls="menuLinks" type="button">☰ Le Vestibule</button><div id="menuLinks" hidden><button onclick="home()">Accueil</button><button onclick="quiz()">Épreuves</button><button onclick="alliance()">Le Pacte</button><button onclick="ranking(true)">Le Concordat</button><button onclick="ranking()">Panthéon</button><button onclick="conclaveMenu()">Le Conclave</button><button onclick="arena()">L’Arène</button><button onclick="symbiosis()">La Symbiose</button><button id="notificationBell" onclick="notificationPage()">✉ Les Missives</button><button onclick="missivePage()">La Missive du soir</button><button onclick="archives()">Archives</button><button onclick="cabinetEnigmes()">Le Cabinet des énigmes</button><button onclick="memberCard()">Ma carte de membre</button><button onclick="rulesPage()">Les règles du Cercle</button></div></nav><p id="notice" role="status"></p><section id="view">Ouverture du registre…</section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261223-27"></script>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Cercle</title><script>
+/* Apply the saved theme before the first paint. */
+(function(){try{if(localStorage.getItem('cercle-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}})();
+</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./enigmes.css?v=1"><link rel="stylesheet" href="./registres.css?v=1"><link rel="manifest" href="./missive.webmanifest"><meta name="theme-color" content="#211d18"><style id="cercle-theme-css">
+/* The night register: overrides only when explicitly selected. */
+#themeGuestToggle{margin:12px auto 0;font-size:12px;padding:8px 14px;min-height:44px}
+body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
+:root[data-theme="dark"]{
+ color-scheme:dark;--paper:#171a18;--ink:#f0e5d0;--green:#a8c0ab;--wine:#e1a3a6;--line:#756348;
+ --night-panel:#222521;--night-control:#2d302a;--night-muted:#c6bbab;--night-gold:#d8b77c;
+}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% 0,#2b3028,#141715 80%);background-attachment:fixed;color:var(--ink)}
+:root[data-theme="dark"] #view{background:radial-gradient(ellipse at 50% 15%,#2b2e27,#1d211e 85%);border-color:#9c8052;box-shadow:0 8px 26px #0005,inset 0 0 24px #ad956015}
+:root[data-theme="dark"] #view::before,:root[data-theme="dark"] #view::after{color:var(--night-gold)}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] #view h2,:root[data-theme="dark"] h3{color:var(--night-gold)}
+:root[data-theme="dark"] small,:root[data-theme="dark"] p{color:var(--night-muted)}
+:root[data-theme="dark"] a{color:var(--night-gold);text-underline-offset:3px}
+:root[data-theme="dark"] button,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--night-control);border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:var(--night-muted)}
+:root[data-theme="dark"] #view button:not(.primary),:root[data-theme="dark"] #view select{background:var(--night-control);border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] #view button.primary,:root[data-theme="dark"] button.primary{background:linear-gradient(#753d45,#592d36);border-color:#bd9863;color:#fff4dc;box-shadow:0 2px 6px #0004}
+:root[data-theme="dark"] button:hover,:root[data-theme="dark"] #view button:not(.primary):hover{border-color:var(--night-gold);background-color:#393c32}
+:root[data-theme="dark"] #view fieldset{border-color:var(--line)}
+:root[data-theme="dark"] #view legend,:root[data-theme="dark"] .discipline-symbol{color:var(--night-gold)}
+:root[data-theme="dark"] .discipline-card{background:var(--night-control);border-color:var(--line)}
+:root[data-theme="dark"] .discipline-card:has(input:checked){background:#3e493a;outline-color:var(--night-gold)}
+:root[data-theme="dark"] .discipline-card:focus-within,:root[data-theme="dark"] :focus-visible{outline-color:var(--night-gold)}
+:root[data-theme="dark"] #nav{background:#1d211e;box-shadow:0 2px 16px #0006}
+:root[data-theme="dark"] #menuToggle{background:#262a24;color:var(--night-gold)}
+:root[data-theme="dark"] #menuLinks button{background:transparent;color:var(--ink)}
+:root[data-theme="dark"] #menuLinks button:hover,:root[data-theme="dark"] #menuLinks button:focus-visible{background:#343a31}
+:root[data-theme="dark"] .cabinet-status{background:#2c3028;border-left-color:var(--night-gold)}
+:root[data-theme="dark"] .cabinet-grid article{background:var(--night-control);border-color:var(--line)}
+:root[data-theme="dark"] .cabinet-grid article span,:root[data-theme="dark"] .cabinet-seal{color:var(--night-gold)}
+:root[data-theme="dark"] .good,:root[data-theme="dark"] #view h2.good{color:#a7d6a5}
+:root[data-theme="dark"] .bad,:root[data-theme="dark"] #view h2.bad{color:#ffb1b1}
+:root[data-theme="dark"] progress{accent-color:#b4c6a9}
+:root[data-theme="dark"] input[type="checkbox"],:root[data-theme="dark"] input[type="radio"]{accent-color:#c5ab79}
+:root[data-theme="dark"] #missiveToastStack section{background:#252a23!important;color:var(--ink)!important;border-color:var(--night-gold)!important}
+:root[data-theme="dark"] #missiveToastStack section p,:root[data-theme="dark"] #missiveToastStack section button{color:var(--ink)!important}
+:root[data-theme="dark"] #missiveToastStack section small{color:var(--night-gold)!important}
+:root[data-theme="dark"] ::selection{background:#756044;color:#fff4dc}
+</style></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small><br><button type="button" id="themeGuestToggle">☾ Mode sombre</button></header><nav id="nav" hidden aria-label="Navigation du Cercle"><button id="menuToggle" aria-expanded="false" aria-controls="menuLinks" type="button">☰ Le Vestibule</button><div id="menuLinks" hidden><button onclick="home()">Accueil</button><button onclick="quiz()">Épreuves</button><button onclick="alliance()">Le Pacte</button><button onclick="ranking(true)">Le Concordat</button><button onclick="ranking()">Panthéon</button><button onclick="conclaveMenu()">Le Conclave</button><button onclick="arena()">L’Arène</button><button onclick="symbiosis()">La Symbiose</button><button id="notificationBell" onclick="notificationPage()">✉ Les Missives</button><button onclick="missivePage()">La Missive du soir</button><button onclick="archives()">Archives</button><button onclick="cabinetEnigmes()">Le Cabinet des énigmes</button><button onclick="memberCard()">Ma carte de membre</button><button onclick="rulesPage()">Les règles du Cercle</button><button type="button" id="themeMenuToggle">☾ Mode sombre</button></div></nav><p id="notice" role="status"></p><section id="view">Ouverture du registre…</section></main><script>
+(function(){
+ const root=document.documentElement;
+ const buttons=[document.getElementById('themeGuestToggle'),document.getElementById('themeMenuToggle')];
+ const meta=document.querySelector('meta[name="theme-color"]');
+ function render(dark){
+  if(dark)root.dataset.theme='dark';else delete root.dataset.theme;
+  buttons.forEach(function(button){
+   button.textContent=dark?'☀ Mode clair':'☾ Mode sombre';
+   button.setAttribute('aria-label',dark?'Activer le mode clair':'Activer le mode sombre');
+  });
+  if(meta)meta.content=dark?'#171a18':'#211d18';
+ }
+ buttons.forEach(function(button){button.addEventListener('click',function(){
+  const dark=root.dataset.theme!=='dark';
+  render(dark);
+  try{localStorage.setItem('cercle-theme',dark?'dark':'light');}catch(e){}
+ });});
+ window.addEventListener('storage',function(event){if(event.key==='cercle-theme')render(event.newValue==='dark');});
+ render(root.dataset.theme==='dark');
+})();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261223-27"></script>
 <script src="./alliances.js"></script>
 <script src="./navigation.js?v=20261223-16"></script>
 <script src="./duels.js?v=20261223-10"></script>
