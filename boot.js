@@ -22,6 +22,7 @@ async function boot(){
   await session(data.session)
  }catch(e){fail(e)}
 }
+if(typeof installCercleBack==='function')installCercleBack();
 boot();
 
 

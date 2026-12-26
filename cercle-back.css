@@ -1,0 +1,9 @@
+/* A discreet breadcrumb action below the Vestibule, outside the mutable screen. */
+#cercleBackBar{display:flex;align-items:center;margin:10px 0 2px}
+#cercleBackButton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 13px;margin:0;font:inherit;font-size:.92rem;color:var(--green);background:transparent;border:1px solid var(--line);border-radius:3px}
+#cercleBackButton:hover{border-color:var(--green)}
+#cercleBackButton span[aria-hidden]{font-size:1.2em;line-height:1}
+:root[data-theme="dark"] #cercleBackButton{color:var(--night-gold);border-color:var(--line)}
+.pact-rename{margin:12px 0 20px;border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.pact-rename summary{cursor:pointer;color:var(--green);min-height:32px;font-weight:600}
+.pact-rename form{margin-top:8px}
