@@ -53,3 +53,17 @@ body:has(#nav:not([hidden])) main{padding-top:76px}
  #view .play-mode strong{font-size:22px}
 }
 @media(max-width:355px){#nav .vestibule-bar button{font-size:16px;padding-inline:5px}#nav #menuToggle{font-size:17px;padding-inline:7px}#nav .vestibule-bar .nav-play{padding-inline:8px}#view .play-hub{grid-template-columns:1fr}}
+
+/* Sceaux des grades supérieurs du Cercle */
+.portrait-seal[data-grade="8"]{--seal:#47666c;border:5px double var(--seal);outline:1px solid #47666c;box-shadow:0 0 0 2px #ad9362}
+.portrait-seal[data-grade="8"]::before{content:'✧';position:absolute;top:-11px;color:#ad9362;font-size:16px;line-height:17px}
+.portrait-seal[data-grade="9"]{--seal:#6d527c;border:5px double var(--seal);outline:1px solid #6d527c;box-shadow:0 0 0 2px #ad9362}
+.portrait-seal[data-grade="9"]::before{content:'✦';position:absolute;top:-11px;color:#ad9362;font-size:16px;line-height:17px}
+.portrait-seal[data-grade="10"]{--seal:#8b4937;border:5px double var(--seal);outline:1px solid #8b4937;box-shadow:0 0 0 2px #ad9362}
+.portrait-seal[data-grade="10"]::before{content:'✺';position:absolute;top:-11px;color:#ad9362;font-size:16px;line-height:17px}
+.portrait-seal[data-grade="11"]{--seal:#254e59;border:5px double var(--seal);outline:2px solid #254e59;box-shadow:0 0 0 2px #ad9362}
+.portrait-seal[data-grade="11"]::before{content:'♛';position:absolute;top:-11px;color:#ad9362;font-size:16px;line-height:17px}
+.portrait-seal[data-grade="12"]{--seal:#594367;border:5px double #c5ab79;outline:2px double #594367;box-shadow:0 0 0 2px #c5ab79}
+.portrait-seal[data-grade="12"]::before{content:'✷';position:absolute;top:-11px;color:#ad9362;font-size:16px;line-height:17px}
+.portrait-seal[data-grade="13"]{--seal:#594123;border:5px double #c5ab79;outline:2px double #594123;box-shadow:0 0 0 2px #c5ab79}
+.portrait-seal[data-grade="13"]::before{content:'✵';position:absolute;top:-11px;color:#ad9362;font-size:16px;line-height:17px}
