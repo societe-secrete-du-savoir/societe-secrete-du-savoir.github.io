@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Cercle</title><script>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Cercle — Société secrète du savoir</title><meta name="description" content="Rejoignez Le Cercle, un jeu de culture générale gratuit et sans publicité. Éprouvez vos connaissances, jouez entre amis et inscrivez votre nom au Panthéon."><link rel="canonical" href="https://societe-secrete-du-savoir.github.io/"><meta property="og:type" content="website"><meta property="og:title" content="Le Cercle — Société secrète du savoir"><meta property="og:description" content="Et si le savoir était votre plus grand pouvoir ? Rejoignez le Cercle, défiez vos amis et inscrivez votre nom au Panthéon. Gratuit, sans publicité."><meta property="og:url" content="https://societe-secrete-du-savoir.github.io/"><meta property="og:image" content="https://societe-secrete-du-savoir.github.io/cercle-icon-512.png"><meta name="twitter:card" content="summary"><script>
 /* Apply the saved theme before the first paint. */
 (function(){try{if(localStorage.getItem('cercle-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}})();
 </script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet"><link rel="stylesheet" href="./style.css?v=20261226-prestige"><link rel="stylesheet" href="./enigmes.css?v=1"><link rel="stylesheet" href="./registres.css?v=20261226-disciplines"><link rel="manifest" href="./missive.webmanifest?v=20261225-reliure"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261225-reliure"><meta name="theme-color" content="#211d18"><style id="cercle-theme-css">
@@ -41,7 +41,7 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
 :root[data-theme="dark"] #missiveToastStack section small{color:var(--night-gold)!important}
 :root[data-theme="dark"] ::selection{background:#756044;color:#fff4dc}
 .streak-indicator{font-weight:bold;font-size:0.93em;color:var(--ink);margin:10px auto}.streak-indicator[data-active="true"]{color:#816020}:root[data-theme="dark"] .streak-indicator[data-active="true"]{color:var(--night-gold)}
-</style></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small><br><button type="button" id="themeGuestToggle">☾ Mode sombre</button></header><nav id="nav" hidden aria-label="Navigation du Cercle">
+</style><link rel="stylesheet" href="./landing.css?v=20261226-porte"></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small><br><button type="button" id="themeGuestToggle">☾ Mode sombre</button></header><nav id="nav" hidden aria-label="Navigation du Cercle">
  <div class="vestibule-bar">
   <button id="menuToggle" aria-expanded="false" aria-controls="menuLinks" type="button"><span aria-hidden="true">☰</span> Vestibule</button>
   <div class="vestibule-shortcuts">
@@ -80,7 +80,47 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
    </div>
   </div>
  </div>
-</nav><p id="notice" role="status"></p><section id="view">Ouverture du registre…</section></main><script>
+</nav><p id="notice" role="status"></p><section id="view"><div id="publicLanding">
+  <div class="public-top">
+    <a class="public-brand" href="./" aria-label="Le Cercle, accueil"><img src="./cercle-icon-192.png" width="44" height="44" alt=""><span>Le Cercle<small> Société secrète du savoir</small></span></a>
+    <div class="public-top-actions"><button type="button" class="public-theme" onclick="document.getElementById('themeGuestToggle').click()" aria-label="Changer le thème" title="Changer le thème">◐</button><a class="public-login" href="?access=login">Déjà membre ?</a></div>
+  </div>
+  <div class="public-hero">
+    <div class="public-hero-copy">
+      <p class="public-motto">Scientia potentia est.</p>
+      <h2>Et si le savoir<br>était votre plus<br>grand pouvoir ?</h2>
+      <p class="public-intro">Une société secrète pour les esprits curieux. Éprouvez vos connaissances, défiez vos amis et inscrivez votre nom au Panthéon.</p>
+      <div class="public-hero-actions"><a class="public-cta" href="?access=signup" data-open-gate aria-controls="publicGate" aria-expanded="false">Ouvrir les portes</a><a class="public-secondary" href="?access=guest">Rejoindre un Conclave en invité</a></div>
+      <p class="public-free">Entièrement gratuit · Sans publicité</p>
+    </div>
+    <div id="publicGate" class="public-gate" data-open="false">
+      <div class="gate-crown" aria-hidden="true"><span>✦</span></div>
+      <div class="gate-frame">
+        <div class="gate-chamber" aria-hidden="true"><div class="gate-glow"></div><img src="./cercle-icon-192.png" alt="" width="90" height="90"><p>Bienvenue<br>au Cercle</p><span>✦</span></div>
+        <div class="gate-leaf gate-left" aria-hidden="true"><i class="gate-panel panel-upper"></i><i class="gate-panel panel-lower"></i><i class="gate-hinge hinge-high"></i><i class="gate-hinge hinge-low"></i><i class="gate-knocker"></i></div>
+        <div class="gate-leaf gate-right" aria-hidden="true"><i class="gate-panel panel-upper"></i><i class="gate-panel panel-lower"></i><i class="gate-hinge hinge-high"></i><i class="gate-hinge hinge-low"></i><i class="gate-knocker"></i></div>
+        <div class="gate-medallion" aria-hidden="true">C</div>
+        <a class="gate-touch" href="?access=signup" data-open-gate aria-controls="publicGate" aria-expanded="false" aria-label="Ouvrir les portes du Cercle"><span>Ouvrir les portes</span></a>
+      </div>
+      <div class="gate-step" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="public-content">
+    <div class="public-section-intro"><h2>Le savoir se joue à plusieurs.</h2><p>Choisissez vos Épreuves, formez des alliances ou retrouvez vos amis dans un salon privé.</p></div>
+    <div class="public-modes">
+      <article class="public-mode"><span class="public-mode-symbol" aria-hidden="true">✦</span><h3>Les Épreuves</h3><p>13 disciplines, trois niveaux de difficulté. Progressez à votre rythme et découvrez les réponses expliquées et leurs sources.</p></article>
+      <article class="public-mode public-mode-featured"><span class="public-mode-symbol" aria-hidden="true">♜</span><h3>Le Conclave</h3><p>Réunissez de 2 à 20 joueurs dans un salon privé et disputez la victoire entre amis.</p><a href="?access=guest">J’ai un code de salon</a></article>
+      <article class="public-mode"><span class="public-mode-symbol" aria-hidden="true">⚔</span><h3>L’Arène</h3><p>Défiez un autre membre en duel et mettez vos connaissances à l’épreuve.</p></article>
+      <article class="public-mode"><span class="public-mode-symbol" aria-hidden="true">∞</span><h3>La Symbiose</h3><p>Associez vos esprits et découvrez vos affinités avec un partenaire.</p></article>
+      <article class="public-mode"><span class="public-mode-symbol" aria-hidden="true">❖</span><h3>Le Cabinet</h3><p>Résolvez des énigmes, déjouez les pièges de la logique et aiguisez votre réflexion.</p></article>
+    </div>
+    <div class="public-pantheon">
+      <div class="public-pantheon-emblem" aria-hidden="true"><span>✧</span><span>♛</span><span>✧</span></div>
+      <div><h2>Jusqu’où irez-vous dans le Panthéon ?</h2><p>Gagnez du prestige, franchissez les 13 grades du Cercle, collectionnez les distinctions et faites vivre votre carte de membre.</p><a class="public-cta" href="?access=signup">Devenir membre du Cercle</a></div>
+    </div>
+    <p class="public-foot">Un projet indépendant, créé avec passion pour tous les amoureux du savoir.</p>
+  </div>
+</div><noscript><p>Activez JavaScript pour vous inscrire ou rejoindre un salon du Conclave.</p></noscript></section></main><script>
 (function(){
  const root=document.documentElement;
  const buttons=[document.getElementById('themeGuestToggle'),document.getElementById('themeMenuToggle')];
@@ -101,11 +141,11 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
  window.addEventListener('storage',function(event){if(event.key==='cercle-theme')render(event.newValue==='dark');});
  render(root.dataset.theme==='dark');
 })();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261226-disciplines"></script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261226-porte"></script>
 <script src="./alliances.js"></script>
 <script src="./navigation.js?v=20261226-prestige"></script>
 <script src="./duels.js?v=20261223-10"></script>
 <script src="./profiles.js?v=20261226-prestige"></script>
 <script src="./symbiosis.js?v=20261225-streak"></script>
 <script src="./enigmes.js?v=4"></script>
-<script src="./conclave.js?v=20261225-streak"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./boot.js?v=20261225-vestibule"></script></body></html>
+<script src="./conclave.js?v=20261225-streak"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./landing.js?v=20261226-porte"></script><script src="./boot.js?v=20261225-vestibule"></script></body></html>
