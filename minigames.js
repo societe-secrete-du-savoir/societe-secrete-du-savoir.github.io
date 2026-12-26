@@ -77,6 +77,14 @@ function miniNeighbours(i){const n=[];if(i>=5)n.push(i-5);if(i<20)n.push(i+5);if
 function miniSurrounded(board,i,enemy){return miniNeighbours(i).every(j=>board[j]===enemy)}
 function miniPlace(board,pos,side){const b=board.slice();if(b[pos]!==0)throw Error('Case occupée');const enemy=3-side;b[pos]=side;const captured=[];let a=0,c=0;for(let i=0;i<25;i++)if(b[i]===enemy&&miniSurrounded(b,i,side))captured.push(i);for(const i of captured)b[i]=0;if(side===1)a+=captured.length;else c+=captured.length;if(miniSurrounded(b,pos,enemy)){b[pos]=0;if(side===1)c++;else a++}return {board:b,a,b:c};}
 function miniBotChoice(board,ca,cb){
+ // Practice opponent: occasionally overlook tactics, without changing the rules.
+ const legal=board.map((cell,i)=>cell===0?i:-1).filter(i=>i>=0);
+ if(!legal.length)return -1;
+ if(Math.random()<0.45){
+  const plausible=legal.filter(i=>miniPlace(board,i,2).a===0);
+  const pool=plausible.length?plausible:legal;
+  return pool[Math.floor(Math.random()*pool.length)];
+ }
  let best=-Infinity,choices=[];for(let i=0;i<25;i++){if(board[i])continue;const r=miniPlace(board,i,2);let score=15*(r.b-r.a);if(cb+r.b>=3)score+=1000;if(ca+r.a>=3)score-=1000;
  let retaliation=0;for(let j=0;j<25;j++)if(!r.board[j]){const x=miniPlace(r.board,j,1);retaliation=Math.max(retaliation,14*(x.a-x.b)+(ca+r.a+x.a>=3?100:0));}
  score-=retaliation;for(let j=0;j<25;j++)if(r.board[j]===1){const n=miniNeighbours(j);score+=n.filter(k=>r.board[k]===2).length*0.25;}if(score>best+0.001){best=score;choices=[i]}else if(Math.abs(score-best)<0.001)choices.push(i)}
