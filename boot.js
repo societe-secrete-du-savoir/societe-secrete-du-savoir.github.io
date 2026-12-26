@@ -24,4 +24,4 @@ async function showMissivePopups(rows,uid){
  }
 }
 
-function distinctionMissive(kind){if(kind==='distinction:elu_coeur')return 'Une distinction unique vous a été décernée : L’Élu du Cœur. Il est des distinctions que seul le cœur peut décerner.';const code=kind.slice(12);const title=honorCatalog.find(x=>x[0]===code)?.[1]||code;return 'Le Cercle reconnaît votre accomplissement : '+title+'. Nouveau titre honorifique débloqué.'}
+function distinctionMissive(kind){const seasonal=/^distinction:season_([123]):(\d{4}-\d{2}-\d{2})$/.exec(kind);if(seasonal)return 'Le Cercle vous couronne : '+seasonRankTitle(seasonal[1])+' — '+pantheonMonthLabel(seasonal[2])+'. Votre distinction est désormais inscrite au palmarès et sur votre carte de membre.';if(kind==='distinction:elu_coeur')return 'Une distinction unique vous a été décernée : L’Élu du Cœur. Il est des distinctions que seul le cœur peut décerner.';const code=kind.slice(12);const title=honorCatalog.find(x=>x[0]===code)?.[1]||code;return 'Le Cercle reconnaît votre accomplissement : '+title+'. Nouveau titre honorifique débloqué.'}

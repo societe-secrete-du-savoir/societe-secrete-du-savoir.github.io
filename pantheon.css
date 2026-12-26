@@ -72,3 +72,13 @@
 :root[data-theme="dark"] #view .seasonal-honor-card h3,:root[data-theme="dark"] .seasonal-title-label,:root[data-theme="dark"] .monthly-latest-seal{color:#e4c47f}
 
 #publicPortrait{text-align:center;margin:14px 0}#publicPortrait .portrait{width:96px;height:96px;font-size:36px;margin:0}#publicPortrait .seal-grade{font-size:13px;min-width:24px;line-height:19px}
+
+/* Horloge saisonnière et palmarès archivé. */
+.monthly-countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:460px;margin:15px auto 3px}
+.monthly-countdown>div{border:3px double #b58a3d;padding:10px 2px;background:#b58a3d10;display:flex;flex-direction:column;align-items:center}
+.monthly-countdown strong{font:400 clamp(24px,6vw,38px)/1.1 "IM Fell English",Georgia,serif;color:#795b35;font-variant-numeric:tabular-nums}
+.monthly-countdown span{font-size:clamp(10px,2.4vw,12px);margin-top:5px}
+.monthly-history{border-top:1px solid #aa936f;margin-top:24px;padding-top:12px}
+.monthly-history details{border:1px solid #aa936f;padding:12px;margin:10px 0}
+.monthly-history summary{cursor:pointer;font-weight:700}
+:root[data-theme="dark"] .monthly-countdown strong{color:#e4c47f}
