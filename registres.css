@@ -29,3 +29,8 @@ body{background:radial-gradient(ellipse at 50% 0,#f8f2e4,#e5d8bf);background-att
 :root[data-theme="dark"] #view .quiz-difficulty-option:has(input:checked){background:#3e493a;border-color:var(--night-gold);color:var(--ink)}
 :root[data-theme="dark"] #view .quiz-difficulty-option:focus-within{outline-color:var(--night-gold)}
 @media(max-width:480px){.quiz-difficulty-option{flex-direction:column;gap:5px;min-height:64px;font-size:13px;padding:8px 3px}}
+
+/* Sélection multiple des disciplines dans les Épreuves. */
+#view .discipline-hint,#view #categoryError{margin:0 0 10px;font-size:13px}
+#view #categoryError{margin:9px 0 0}
+#quiz .discipline-card:has(input:checked)::after{content:"✓";position:absolute;top:3px;right:6px;color:inherit;font-weight:bold}
