@@ -41,7 +41,7 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
 :root[data-theme="dark"] #missiveToastStack section small{color:var(--night-gold)!important}
 :root[data-theme="dark"] ::selection{background:#756044;color:#fff4dc}
 .streak-indicator{font-weight:bold;font-size:0.93em;color:var(--ink);margin:10px auto}.streak-indicator[data-active="true"]{color:#816020}:root[data-theme="dark"] .streak-indicator[data-active="true"]{color:var(--night-gold)}
-</style><link rel="stylesheet" href="./landing.css?v=20261226-porte"><link rel="stylesheet" href="./pantheon.css?v=20261226-saison18h"></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small><br><button type="button" id="themeGuestToggle">☾ Mode sombre</button></header><nav id="nav" hidden aria-label="Navigation du Cercle">
+</style><link rel="stylesheet" href="./landing.css?v=20261226-porte"><link rel="stylesheet" href="./pantheon.css?v=20261226-saison18h"><link rel="stylesheet" href="./minigames.css?v=20261226-encerclement"></head><body><main><header><div class="seal">◎</div><h1>Le Cercle</h1><p>Scientia potentia est.</p><small>SOCIÉTÉ SECRÈTE DU SAVOIR</small><br><button type="button" id="themeGuestToggle">☾ Mode sombre</button></header><nav id="nav" hidden aria-label="Navigation du Cercle">
  <div class="vestibule-bar">
   <button id="menuToggle" aria-expanded="false" aria-controls="menuLinks" type="button"><span aria-hidden="true">☰</span> Vestibule</button>
   <div class="vestibule-shortcuts">
@@ -59,6 +59,7 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
     <button type="button" onclick="arena()"><span class="nav-name">L’Arène</span><span class="nav-hint">Duel</span></button>
     <button type="button" onclick="symbiosis()"><span class="nav-name">La Symbiose</span><span class="nav-hint">Coopération à deux</span></button>
     <button type="button" onclick="cabinetEnigmes()"><span class="nav-name">Le Cabinet</span><span class="nav-hint">Énigmes</span></button>
+    <button type="button" onclick="miniGames()"><span class="nav-name">Mini-jeux</span><span class="nav-hint">Stratégie à deux</span></button>
    </div>
   </div>
   <div class="vestibule-group" role="group" aria-labelledby="vestibule-progress-title">
@@ -143,9 +144,9 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
 })();
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261226-souverain"></script>
 <script src="./alliances.js"></script>
-<script src="./navigation.js?v=20261226-saison18h"></script>
-<script src="./duels.js?v=20261223-10"></script>
+<script src="./navigation.js?v=20261226-minijeux"></script>
+<script src="./duels.js?v=20261226-minijeux"></script>
 <script src="./profiles.js?v=20261226-souverain"></script>
 <script src="./symbiosis.js?v=20261225-streak"></script>
 <script src="./enigmes.js?v=4"></script>
-<script src="./conclave.js?v=20261225-streak"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./pantheon.js?v=20261226-saison18h"></script><script src="./landing.js?v=20261226-porte"></script><script src="./boot.js?v=20261226-saison18h"></script></body></html>
+<script src="./conclave.js?v=20261225-streak"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./pantheon.js?v=20261226-saison18h"></script><script src="./landing.js?v=20261226-porte"></script><script src="./minigames.js?v=20261226-encerclement"></script><script src="./boot.js?v=20261226-minijeux"></script></body></html>

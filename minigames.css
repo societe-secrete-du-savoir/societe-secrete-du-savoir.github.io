@@ -1,0 +1,29 @@
+
+/* Mini-jeux — shared parchment and seal language, responsive square board. */
+.mini-root{max-width:620px;margin:0 auto}
+.mini-feature{border:3px double #b29a72;padding:18px;text-align:center;background:linear-gradient(140deg,#c1a06c18,transparent)}
+.mini-feature small{display:block;margin-top:8px}
+.mini-preview{display:grid;grid-template-columns:repeat(3,29px);gap:3px;justify-content:center;margin:15px auto}
+.mini-preview-cell{display:grid;place-items:center;aspect-ratio:1;border:1px solid #9f865c;background:#c9b48a3b}
+.mini-preview .mini-seal{width:24px;height:24px;font-size:15px}
+.mini-rules{margin:18px 0;text-align:left;border:1px solid #ae9872;padding:10px 13px}
+.mini-rules summary{cursor:pointer;font-weight:700}
+.mini-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(100%,390px);margin:14px auto;padding:7px;background:#a98c5d23;border:3px double #967a4e}
+#view .mini-board .mini-cell{width:100%;aspect-ratio:1;margin:0;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #a48b61;border-radius:3px;background:#e6d6b7;touch-action:manipulation}
+#view .mini-board .mini-cell:disabled{opacity:1;cursor:default}
+#view .mini-board .mini-cell:not(:disabled):hover,#view .mini-board .mini-cell:not(:disabled):focus-visible{outline:2px solid #ad873f;outline-offset:-2px;background:#f0dfb8}
+.mini-seal{display:grid;place-items:center;border-radius:50%;width:75%;aspect-ratio:1;font-family:Georgia,serif;font-size:clamp(16px,5vw,29px);border:3px double #cbb57f;box-shadow:0 2px 3px #20150e44;color:#e9d9a8}
+.mini-seal.side-1{background:radial-gradient(circle at 35% 20%,#567864,#244537)}
+.mini-seal.side-2{background:radial-gradient(circle at 35% 20%,#a45a5e,#612d37)}
+.mini-scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px auto;max-width:390px}
+.mini-score{padding:9px 5px;text-align:center;border:1px solid #9a845e;border-top:5px solid #315749;background:#a78b5f12;min-width:0}
+.mini-score.side-2{border-top-color:#783d40}
+.mini-score span,.mini-score strong,.mini-score small{display:block;overflow-wrap:anywhere}
+.mini-score strong{font:400 27px "IM Fell English",Georgia,serif}
+.mini-turn,.mini-rating,.mini-clock,.mini-practice{text-align:center}
+.mini-clock{font-variant-numeric:tabular-nums;min-height:1.5em}
+.mini-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+.mini-list h3{margin-top:24px}
+:root[data-theme="dark"] #view .mini-board .mini-cell{background:#393830;border-color:#857453}
+:root[data-theme="dark"] #view .mini-board .mini-cell:not(:disabled):hover{background:#595340}
+@media(max-width:420px){.mini-board{gap:3px;padding:4px}.mini-score strong{font-size:23px}}
