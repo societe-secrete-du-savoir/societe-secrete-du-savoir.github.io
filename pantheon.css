@@ -1,0 +1,74 @@
+/* Panthéon mensuel — registre en trois places, ornement exclusif du premier. */
+#view .pantheon-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 24px}
+#view .pantheon-tabs button{flex:1 1 105px;margin:0;padding:10px 8px;min-height:44px}
+#view .monthly-heading{text-align:center;border-block:1px solid #aa936f;padding:17px 4px;margin:0 0 25px}
+#view .monthly-heading h3{font-size:clamp(29px,5vw,41px);margin:0 0 8px;text-transform:capitalize}
+.monthly-heading p{margin:4px 0;font-size:14px}
+.monthly-heading .monthly-reset{font-size:13px;font-weight:700;color:#795b35}
+.monthly-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:clamp(5px,2vw,16px);margin:42px 0 28px}
+.monthly-podium-place{--medal:#9a6f45;--medal-light:#dec4a5;--medal-dark:#613f23;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;color:var(--ink)}
+.monthly-podium-place[data-place="2"]{grid-column:1;--medal:#829098;--medal-light:#dbe1e4;--medal-dark:#3e505b;grid-row:1}
+.monthly-podium-place[data-place="1"]{grid-column:2;--medal:#b58a3d;--medal-light:#f5dc9a;--medal-dark:#765421;grid-row:1}
+.monthly-podium-place[data-place="3"]{grid-column:3;grid-row:1}
+.monthly-podium-portrait{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;height:100px;margin:0 0 3px}
+.monthly-podium-portrait .portrait-seal{position:relative;z-index:1;margin:0}
+.monthly-podium-portrait .portrait{width:clamp(42px,8vw,68px);height:clamp(42px,8vw,68px);font-size:clamp(20px,4vw,27px)}
+.monthly-podium-place[data-place="1"] .monthly-podium-portrait .portrait{width:clamp(49px,9vw,79px);height:clamp(49px,9vw,79px)}
+.monthly-champion-ornament{position:absolute;z-index:2;display:block;pointer-events:none;width:clamp(78px,17vw,126px);height:clamp(78px,17vw,126px);top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid #bb913f;border-radius:50%;box-shadow:0 0 0 3px #d8b77c40,0 0 18px #b58a3d40;color:#977129}
+.monthly-champion-ornament .monthly-crown{position:absolute;left:50%;top:-19px;transform:translateX(-50%);font:clamp(27px,5vw,38px)/1 Georgia,serif;color:#b08635;text-shadow:0 1px 0 #f7d78d,0 2px 6px #4e391940}
+.monthly-laurel{position:absolute;bottom:-4px;font:clamp(25px,5vw,40px)/1 Georgia,serif;color:#b18a3d;text-shadow:0 1px 0 #f7d78d}
+.monthly-laurel-left{left:-8px;transform:rotate(-63deg)}
+.monthly-laurel-right{right:-8px;transform:scaleX(-1) rotate(-63deg)}
+.monthly-podium-name{width:100%;margin:3px 0;min-height:32px;display:grid;place-items:center;overflow-wrap:anywhere;font-size:clamp(13px,2.1vw,17px)}
+#view .monthly-podium-name button{font-weight:700!important;min-height:38px;line-height:1.35;max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:0}
+.monthly-podium-score{font:400 clamp(18px,4.2vw,34px)/1.1 "IM Fell English",Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.monthly-podium-unit{display:block;color:#766044;font-size:clamp(10px,2vw,12px);margin:3px 0 11px}
+.monthly-podium-step{width:100%;min-height:85px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:3px double var(--medal);background:linear-gradient(160deg,#ffffff22,var(--medal-light));box-shadow:inset 0 0 14px #0001,0 3px 7px #30231817;color:var(--medal-dark);padding:10px 4px}
+.monthly-podium-place[data-place="1"] .monthly-podium-step{min-height:135px;border-width:4px;box-shadow:0 3px 14px #a8863c35,inset 0 0 15px #fff3}
+.monthly-podium-place[data-place="2"] .monthly-podium-step{min-height:107px}
+.monthly-podium-step strong{font:400 clamp(30px,6vw,48px)/.95 "IM Fell English",Georgia,serif}
+.monthly-podium-step span{font-size:clamp(10px,1.9vw,13px);line-height:1.3}
+.monthly-table{table-layout:fixed;margin:0 0 13px}
+.monthly-table th:first-child,.monthly-table td:first-child{width:15%}
+.monthly-table th:last-child,.monthly-table td:last-child{width:30%;text-align:right;font-variant-numeric:tabular-nums}
+.monthly-table td{overflow-wrap:anywhere}
+.monthly-table .portrait-seal{vertical-align:middle}
+.monthly-table .portrait{width:34px;height:34px}
+.monthly-table td button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.monthly-table .monthly-own-place{background:#b18a3920}
+#view .monthly-list-title{margin:22px 0 10px}
+.monthly-tie{font-size:12px;color:#77684e;line-height:1.6}
+.monthly-empty{text-align:center;border:3px double #b9a17a;padding:24px 12px;margin:20px auto}
+.monthly-empty>span{font-size:35px;color:#ac8b50}
+.monthly-empty h3{margin:6px 0 8px}
+:root[data-theme="dark"] .monthly-heading .monthly-reset,:root[data-theme="dark"] .monthly-podium-unit{color:#d8b77c}
+:root[data-theme="dark"] .monthly-podium-score{color:#f0e5d0}
+:root[data-theme="dark"] .monthly-podium-step{background:linear-gradient(160deg,#302b24,#211f1a);color:var(--medal-light)}
+:root[data-theme="dark"] .monthly-champion-ornament .monthly-crown,:root[data-theme="dark"] .monthly-laurel{color:#e2c073}
+@media(max-width:480px){.monthly-podium{gap:5px;margin:31px -8px 22px}.monthly-podium-portrait{height:81px}.monthly-podium-place[data-place="1"] .monthly-podium-step{min-height:106px}.monthly-podium-place[data-place="2"] .monthly-podium-step{min-height:88px}.monthly-podium-step{min-height:69px}.monthly-table .portrait-seal{display:none}.monthly-table th:last-child,.monthly-table td:last-child{width:36%}.monthly-podium-name{min-height:45px}}
+
+/* Acquired champion title: distinct from the provisional podium's decoration. */
+.seasonal-title-label{display:block;color:#9a702c;font:italic 13px/1.45 "IM Fell English",Georgia,serif;letter-spacing:0;text-decoration:none;overflow-wrap:anywhere}
+#view h2+.seasonal-title-label,#view .welcome-card .seasonal-title-label{font-size:19px;text-align:center;margin:3px 0 10px}
+#view .seasonal-honor-card{margin:18px 0;padding:16px;border:3px double #b58a3d;background:linear-gradient(140deg,#d9bc7928,transparent);text-align:left}
+#view .seasonal-honor-card h3{margin:0 0 6px;color:#8f672b}
+.seasonal-honor-card p{margin:6px 0;font-size:14px}
+.seasonal-honor-card .seasonal-awards{font-weight:700;text-transform:capitalize}
+.seasonal-honor-card label{margin:13px 0;font-size:14px}
+.seasonal-honor-card select{display:block;width:min(100%,320px);margin-top:7px}
+.portrait-seal[data-champion-ornament="true"]{--seal:#c3a05a!important;border:4px double #c3a05a!important;outline:1px solid #a87c2a!important;box-shadow:0 0 0 2px #e6c57888,0 0 12px #b58a3d50!important}
+.portrait-seal[data-champion-ornament="true"]::before{content:'♛'!important;position:absolute;top:-12px;left:50%;transform:translateX(-50%);color:#bf9848!important;font:19px/1 Georgia,serif;text-shadow:0 1px 0 #f5dc9a;z-index:2}
+.portrait-seal[data-champion-ornament="true"]::after{content:'❧';position:absolute;bottom:-13px;left:50%;transform:translateX(-50%) rotate(-12deg);color:#bf9848;font:19px/1 Georgia,serif;text-shadow:0 1px 0 #f5dc9a;z-index:2}
+.portrait-seal[data-champion-ornament="true"] .seal-grade{display:none!important}
+#memberPortrait .portrait-seal[data-champion-ornament="true"],#publicPortrait .portrait-seal[data-champion-ornament="true"],#portraitPreview .portrait-seal[data-champion-ornament="true"],#homePortrait .portrait-seal[data-champion-ornament="true"]{border-width:7px!important;outline-width:2px!important}
+#memberPortrait .portrait-seal[data-champion-ornament="true"]::before,#publicPortrait .portrait-seal[data-champion-ornament="true"]::before,#portraitPreview .portrait-seal[data-champion-ornament="true"]::before,#homePortrait .portrait-seal[data-champion-ornament="true"]::before{font-size:30px;top:-19px}
+#memberPortrait .portrait-seal[data-champion-ornament="true"]::after,#publicPortrait .portrait-seal[data-champion-ornament="true"]::after,#portraitPreview .portrait-seal[data-champion-ornament="true"]::after,#homePortrait .portrait-seal[data-champion-ornament="true"]::after{font-size:27px;bottom:-20px}
+.monthly-podium-place[data-place="1"] .portrait-seal[data-champion-ornament="true"]::before,.monthly-podium-place[data-place="1"] .portrait-seal[data-champion-ornament="true"]::after{display:none}
+.monthly-latest-champion{display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid #b58a3d;background:#d6b66e19;margin:0 0 26px}
+.monthly-latest-seal{color:#aa8135;font:34px Georgia,serif}
+.monthly-latest-champion strong,.monthly-latest-month{display:block;font-size:13px;line-height:1.6}
+.monthly-latest-month{text-transform:capitalize}
+.monthly-latest-champion .seasonal-title-label{display:none}
+:root[data-theme="dark"] #view .seasonal-honor-card h3,:root[data-theme="dark"] .seasonal-title-label,:root[data-theme="dark"] .monthly-latest-seal{color:#e4c47f}
+
+#publicPortrait{text-align:center;margin:14px 0}#publicPortrait .portrait{width:96px;height:96px;font-size:36px;margin:0}#publicPortrait .seal-grade{font-size:13px;min-width:24px;line-height:19px}
