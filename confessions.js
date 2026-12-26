@@ -47,7 +47,7 @@ function confessionWrappedData(history){
  const first=ranked.length?ranked.filter(x=>x.count===ranked[0].count):[];
  const opinions=valid.filter(r=>Number(r.votes_count)>=2);
  const consensus=[...opinions].sort((a,b)=>Number(b.results[0].percent)-Number(a.results[0].percent)||Number(b.votes_count)-Number(a.votes_count)||a.pos-b.pos)[0]||null;
- const divided=[...opinions].sort((a,b)=>Number(a.results[0].percent)-Number(b.results[0].percent)||b.results.length-a.results.length||a.pos-b.pos)[0]||null;
+ const divided=opinions.filter(r=>r.results.length>1).sort((a,b)=>Number(a.results[0].percent)-Number(b.results[0].percent)||b.results.length-a.results.length||a.pos-b.pos)[0]||null;
  return {valid,ranked,first,consensus,divided,voteCount,skipped:(history||[]).filter(r=>r.skipped).length};
 }
 function confessionWrapped(root,state){
@@ -60,7 +60,7 @@ function confessionWrapped(root,state){
  '<div class="conf-wrapped-emblem" aria-hidden="true">✦</div><small>LES ANNALES DU CERCLE</small><h2>Le Grand Registre<br>des Confessions</h2><p>Une assemblée, des secrets, des verdicts. Le Cercle a parlé.</p>'+stats+'<p class="conf-note">Les résultats de votre soirée, à découvrir ensemble.</p>',
  '<div class="conf-wrapped-emblem" aria-hidden="true">♛</div><small>LE NOM SUR TOUTES LES LÈVRES</small><h2>'+ (data.first.length?titleNames(data.first):'Le silence du Cercle')+'</h2><p>'+(data.first.length?'<strong class="conf-big">'+data.first[0].count+'</strong> citations'+(data.first.length>1?' chacun · ex æquo':' au cours de la soirée'):'Aucun vote exprimé.')+'</p><p>Le registre n’oublie pas les noms qui reviennent le plus souvent.</p>',
  '<div class="conf-wrapped-emblem" aria-hidden="true">✧</div><small>LE VERDICT LE PLUS UNANIME</small>'+(data.consensus?'<h2>'+winnerNames(data.consensus)+'</h2><strong class="conf-big">'+per(data.consensus)+'</strong><p>'+esc(data.consensus.question)+'</p>'+confessionResultBars(data.consensus.results):'<h2>Pas de verdict collectif</h2><p>Il faut au moins deux votes exprimés dans une manche.</p>'),
- '<div class="conf-wrapped-emblem" aria-hidden="true">⚖</div><small>LA PLUS GRANDE DISCORDE</small>'+(data.divided?'<h2>Les avis se divisent</h2><p>'+esc(data.divided.question)+'</p>'+confessionResultBars(data.divided.results):'<h2>Les Annales sont muettes</h2><p>Aucun verdict collectif à comparer.</p>'),
+ '<div class="conf-wrapped-emblem" aria-hidden="true">⚖</div><small>LA PLUS GRANDE DISCORDE</small>'+(data.divided?'<h2>Les avis se divisent</h2><p>'+esc(data.divided.question)+'</p>'+confessionResultBars(data.divided.results):'<h2>Les Annales sont muettes</h2><p>Aucun vote divisé à comparer.</p>'),
  '<div class="conf-wrapped-emblem" aria-hidden="true">◎</div><small>LE REGISTRE SCELLÉ</small><h2>Les révélations de la soirée</h2>'+stats+
  (data.ranked.length?'<h3>Les noms les plus cités</h3><ol class="conf-ranking">'+data.ranked.map(x=>'<li><span>'+esc(x.name)+'</span><strong>'+x.count+' vote'+(x.count>1?'s':'')+'</strong></li>').join('')+'</ol>':'')+
  '<details class="conf-annals"><summary>Relire toutes les Confessions</summary>'+history.map(r=>'<article><small>MANCHE '+Number(r.pos)+'</small><h3>'+esc(r.question)+'</h3>'+(r.skipped?'<p>Manche passée par l’hôte.</p>':confessionResultBars(r.results))+'</article>').join('')+'</details><p class="conf-note">Les Annales restent dans ce salon. Aucun prestige attribué. Aucun vote individuel affiché.</p>'
