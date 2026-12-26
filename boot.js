@@ -1,4 +1,28 @@
-function archives(){v.innerHTML='<h2>Les Archives</h2><p>Les sources documentaires sont révélées après chaque réponse. Le registre historique et les missions secrètes ouvriront ultérieurement.</p>'}async function boot(){try{if(!window.supabase)throw Error('Bibliothèque Supabase indisponible. Vérifie ta connexion Internet.');db ||= window.supabase.createClient('https://fiqeudvepfoitjpsysym.supabase.co','sb_publishable_hkKuZRERoabh5SDS6lo3xA_M474cTDf');const {data,error}=await db.auth.getSession();if(error)throw error;await session(data.session)}catch(e){fail(e)}}boot();
+function archives(){v.innerHTML='<h2>Les Archives</h2><p>Les sources documentaires sont révélées après chaque réponse. Le registre historique et les missions secrètes ouvriront ultérieurement.</p>'}
+let authRecoveryMode=false,authRecoverySubscription=null;
+async function boot(){
+ try{
+  if(!window.supabase)throw Error('Bibliothèque Supabase indisponible. Vérifie ta connexion Internet.');
+  const hash=new URLSearchParams(location.hash.slice(1));
+  const qs=new URLSearchParams(location.search);
+  const recoveryLink=hash.get('type')==='recovery'||qs.get('type')==='recovery';
+  const linkError=hash.get('error_code')||qs.get('error_code');
+  db ||= window.supabase.createClient('https://fiqeudvepfoitjpsysym.supabase.co','sb_publishable_hkKuZRERoabh5SDS6lo3xA_M474cTDf');
+  if(!authRecoverySubscription){
+   const {data:listener}=db.auth.onAuthStateChange((event,s)=>{
+    if(event==='PASSWORD_RECOVERY'&&s){authRecoveryMode=true;authRecoveryPage(s)}
+    if(event==='SIGNED_OUT')authRecoveryMode=false;
+   });
+   authRecoverySubscription=listener.subscription;
+  }
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  if(linkError){history.replaceState(null,'',location.pathname);authMailPage('recover');msg('Ce lien est invalide ou a expiré. Demandez-en un nouveau.',true);return}
+  if((authRecoveryMode||recoveryLink)&&data.session){authRecoveryMode=true;authRecoveryPage(data.session);return}
+  if(recoveryLink){authMailPage('recover');msg('Ce lien est invalide ou a expiré. Demandez-en un nouveau.',true);return}
+  await session(data.session)
+ }catch(e){fail(e)}
+}
+boot();
 
 
 let notificationBusy=false,notificationOwner=null;
