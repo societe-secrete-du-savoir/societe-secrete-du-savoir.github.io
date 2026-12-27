@@ -7,7 +7,7 @@ function miniNode(parent,tag,cls,content){const e=document.createElement(tag);if
 function miniRulesBox(root){const d=miniNode(root,'details','mini-rules');miniNode(d,'summary','','Règles de l’Encerclement');miniNode(d,'p','',miniRules);miniNode(d,'p','','Les duels entre membres comptent pour l’Élo existant, sans prestige. 45 secondes par tour ; un délai dépassé après le début du jeu donne la victoire à l’adversaire.');}
 function miniCall(action,id=null,opponent=null,pos=null,move=null){return rpc('mini_game',{p_action:action,p_id:id,p_opponent:opponent,p_pos:pos,p_move:move})}
 function miniOpponent(g){return g.player_a===user?.id?g.name_b:g.name_a}
-function miniLayout(title){miniStop();msg('');v.innerHTML='';miniNode(v,'small','','MINI-JEUX À DEUX');miniNode(v,'h2','',title);return miniNode(v,'div','mini-root')}
+function miniLayout(title){miniStop();msg('');v.innerHTML='';miniNode(v,'small','','MINI-JEUX');miniNode(v,'h2','',title);return miniNode(v,'div','mini-root')}
 async function miniGames(){
  const root=miniLayout('Les Mini-jeux');
  if(!user?.id||!profile||guestToken){miniNode(root,'p','','Rejoignez le Cercle pour accéder aux mini-jeux.');return;}
@@ -21,10 +21,10 @@ async function miniGames(){
  miniRulesBox(game);
  if(typeof arcaneMenu==='function'){
  const arc=miniNode(root,'article','mini-feature arc-feature');
- miniNode(arc,'h3','','Les Arcanes du Cercle');miniNode(arc,'p','','Une bataille menteuse à sept cartes : annoncez un pouvoir, mentez si vous l’osez et démasquez l’Oracle pour gagner de l’influence.');
- const preview=miniNode(arc,'div','arc-showcase');[0,3,5].forEach(i=>arcaneCard(preview,i));
+ miniNode(arc,'h3','','Les Arcanes du Cercle');miniNode(arc,'p','','Une bataille menteuse de 32 cartes, à deux, trois ou quatre joueurs : bluffez, démasquez les menteurs et videz votre main.');
+ const preview=miniNode(arc,'div','arc-showcase');[0,9,21].forEach(i=>arcTableCard(preview,i));
  arenaButton(arc,'Découvrir les Arcanes',arcaneMenu).classList.add('primary');
- arcaneRules(arc);
+ arcTableRules(arc);
  }
 }
 async function miniMemberGames(){

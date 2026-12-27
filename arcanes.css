@@ -218,3 +218,28 @@
 .arc-power-rule{font-size:.88rem;line-height:1.45;text-align:left}
 .arc-card-dom .arc-dom-names{font-weight:normal;line-height:1.22}
 @media(max-width:620px){.arc-declarations{grid-template-columns:repeat(2,minmax(0,1fr))}.arc-declaration strong{font-size:.95rem}.arc-tabletop{max-width:250px}}
+
+/* Classic 32-card table — original engravings, four family marks. */
+.arc32-card .arc32-family{display:block;text-align:center;padding:4px 2px;background:#d7c5a5;color:#352d24!important;font:12px Georgia,serif;line-height:1.15}
+.arc32-corner{position:absolute;z-index:3;top:3px;right:4px;background:#eadbc0da;border:1px solid #8a795c;border-radius:3px;padding:2px 3px;color:#352d24;font:bold 11px Georgia,serif}
+.arc32-card.arc-oracle .arc-card-art::before{display:none}
+.arc32-card.arc-oracle .arc-card-art{display:grid;place-items:center;background:radial-gradient(circle,#f3e8cd 0%,#ddc9a0 70%);border:4px double #87714b}
+.arc32-oracle-mark{font:clamp(35px,8vw,70px) Georgia,serif;color:#5e4d32;text-shadow:1px 1px #fff3d4}
+.arc32-menu{flex-direction:column;align-items:stretch;max-width:350px;margin:auto}
+.arc32-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:7px;margin:0 0 12px}
+.arc32-seat{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid #bca16f65;background:#172b20aa;border-radius:6px;padding:7px 4px;font-size:.82rem}
+.arc32-seat.active{border-color:#e8c984;background:#3d543f}
+.arc32-seat strong{color:#f4dfb1;font-size:1rem}
+.arc32-stage{text-align:center;border:1px solid #bca16f55;border-radius:8px;padding:12px 8px;background:#192b2088}
+.arc32-order{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.arc32-order span{font-size:.77rem;min-width:28px;padding:4px 3px;border:1px solid #bca16f55;border-radius:4px;color:#e3c991}
+.arc32-order .active{background:#e5cc98;color:#2c2317;border-color:#e5cc98;font-weight:bold}
+.arc32-center{display:flex;flex-direction:column;align-items:center;gap:5px;margin:8px auto}
+.arc32-center .arc-back{width:62px;aspect-ratio:2/3!important}.arc32-center .arc-back .arc-card-name{font-size:8px;padding:2px 0}
+.arc32-empty{display:grid;place-items:center;width:62px;height:93px;border:1px dashed #bca16f88;border-radius:5px;color:#e5cc98;font-size:2rem}
+.arc32-revealed{max-width:94px;margin:8px auto}.arc32-revealed .arc32-card{width:100%}
+.arc32-board .arc-fan .arc-fan-card{flex-shrink:0}.arc32-board .arc-fan{--fan-card-width:100px;--fan-overlap:46px}
+.arc32-board .arc-fan-tab{font-size:10px}
+.arc32-board .arc-actions button{white-space:normal;max-width:100%;min-height:44px}
+.arc32-board .arc32-accuse{background:#743b40!important;color:#fff4d9!important}
+@media(max-width:620px){.arc32-seats{grid-template-columns:repeat(2,minmax(0,1fr))}.arc32-board .arc-fan{--fan-card-width:91px;--fan-overlap:42px}.arc32-stage{padding:10px 5px}.arc32-card .arc32-family{font-size:10px}}
