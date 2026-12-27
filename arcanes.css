@@ -18,3 +18,57 @@
 @media(max-width:620px){.arc-hand{grid-template-columns:repeat(4,minmax(0,1fr))}.arc-tutorial-hand{grid-template-columns:repeat(3,minmax(0,1fr))}.arc-card-name{font-size:11px}.arc-tabletop{max-width:260px;gap:14px}.arc-card-sig{font-size:30px}}
 @media(max-width:350px){.arc-hand{grid-template-columns:repeat(3,minmax(0,1fr))}.arc-card-name{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.arc-card{transition:transform .18s,box-shadow .18s}.arc-tabletop .arc-card{animation:arc-arrive .32s ease-out}@keyframes arc-arrive{from{opacity:.3;transform:perspective(300px) rotateY(65deg)}to{opacity:1;transform:none}}}
+
+/* Gravures originales — édition ivoire. One optimized 4 × 2 sprite; text remains HTML. */
+.arc-card{
+  --arc-ink:#352d24;
+  justify-content:flex-end;
+  gap:0;
+  border:1px solid #62513c!important;
+  background:#e9d8b8!important;
+  color:var(--arc-ink)!important;
+  padding:0 6% 6.5%!important;
+  border-radius:5px!important;
+  box-shadow:0 3px 8px #0005;
+}
+.arc-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background-image:url("./arcanes-gravures.webp");
+  background-repeat:no-repeat;
+  background-size:400% 200%;
+  background-position:var(--art-x,0%) var(--art-y,0%);
+  pointer-events:none;
+}
+.arc-astre{--art-x:0%;--art-y:0%}.arc-lune{--art-x:33.333333%;--art-y:0%}
+.arc-voile{--art-x:66.666667%;--art-y:0%}.arc-clef{--art-x:100%;--art-y:0%}
+.arc-sablier{--art-x:0%;--art-y:100%}.arc-couronne{--art-x:33.333333%;--art-y:100%}
+.arc-grimoire{--art-x:66.666667%;--art-y:100%}.arc-back{--art-x:100%;--art-y:100%}
+.arc-card .arc-card-sig{position:absolute;left:17.5%;top:15%;z-index:-1;color:#58462e;text-shadow:none;background:none;border-color:#857153}
+.arc-card .arc-card-border{display:none}
+.arc-card .arc-card-name{
+  position:relative;z-index:2;
+  display:block;width:100%;
+  color:#352d24!important;
+  font-family:"IM Fell English",Georgia,serif;
+  font-size:clamp(10px,1.8vw,15px);
+  font-weight:normal;
+  line-height:1.04;
+  text-shadow:none;
+  background:#e8d8ba;
+  padding:2px 0;
+  border-top:1px solid #78654a88;
+  letter-spacing:0;
+  margin:0;
+}
+.arc-card.arc-back{background:#203c2e!important;--arc-ink:#eee0be;border:1px solid #b49762!important;box-shadow:inset 0 0 0 3px #264738,inset 0 0 0 4px #b4976266,0 3px 8px #0005}
+.arc-card.arc-back::before{inset:7% 7% 19%;border-radius:3px;background-color:#e9d8b8;outline:1px solid #b49762}
+.arc-card.arc-back .arc-card-name{background:#203c2e;border-color:#b4976277;color:#e8d8b8!important}
+.arc-card.is-selected{outline:3px solid #d6bd80!important;outline-offset:3px;box-shadow:0 0 0 1px #19281f,0 4px 11px #0007;transform:translateY(-3px)}
+.arc-card.is-selected::after{content:"✓";position:absolute;top:6px;right:6px;z-index:3;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#264738;color:#f3e5c7;font:bold 15px system-ui;box-shadow:0 1px 5px #0007}
+.arc-tabletop .arc-card{box-shadow:0 6px 12px #0007}
+.arc-board{background:radial-gradient(ellipse at 50% 34%,#455847 0%,#2c4033 38%,#1e2d25 80%);box-shadow:inset 0 0 0 4px #b7975e25,inset 0 0 0 6px #101c16a0,0 6px 14px #0003}
+.arc-showcase .arc-card{box-shadow:0 5px 10px #0003}
+@media(max-width:620px){.arc-card .arc-card-name{font-size:clamp(9px,2.6vw,12px);padding:1px 0}.arc-card.is-selected::after{width:18px;height:18px;font-size:12px;top:4px;right:4px}}
