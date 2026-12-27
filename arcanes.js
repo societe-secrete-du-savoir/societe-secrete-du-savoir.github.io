@@ -308,7 +308,7 @@ function arcTableFelt(parent,seats,me,active,done){
  const table=miniNode(parent,'div','arc32-felt arc32-felt-'+seats.length);const n=seats.length;
  seats.forEach((seat,i)=>{
   const offset=(i-me+n)%n,position=offset===0?'south':n===2?'north':n===3?(offset===1?'west':'east'):['south','west','north','east'][offset];
-  const el=miniNode(table,'div','arc32-chair arc32-'+position+(!done&&i===active?' active':''));el.setAttribute('aria-label',seat.name+' · '+seat.count+' cartes');
+  const el=miniNode(table,'div','arc32-chair arc32-'+position+(!done&&i===active?' active':''));el.setAttribute('aria-label',seat.name+' · '+seat.count+' cartes');el.dataset.arcSeat=String(i);
   if(i!==me&&seat.count>0){const fan=miniNode(el,'div','arc32-hidden-fan');for(let j=0;j<Math.min(3,seat.count);j++)arcaneBack(fan);}
   const name=miniNode(el,'strong','arc32-chair-name',seat.name);name.title=seat.name;miniNode(el,'span','arc32-chair-count',seat.count+' carte'+(seat.count===1?'':'s'));
   const tokens=miniNode(el,'span','arc-seal-count',('✦ '.repeat(seat.seals)+'◇ '.repeat(2-seat.seals)).trim());tokens.setAttribute('aria-label',seat.seals+' sceaux disponibles');
@@ -343,15 +343,38 @@ function arcTablePlayControl(parent,rank,selected,play){
 function arcTablePreview(parent,count){
  if(!count)return;const group=miniNode(parent,'div','arc32-played-group is-preview');miniNode(group,'small','','Prêtes à poser');const row=miniNode(group,'div','arc32-played-row');for(let i=0;i<count;i++)arcaneBack(row);
 }
+/* Animations use only public verdicts, never the hidden hand or client guesses. */
+function arcTableDealCue(center){
+ const row=center.querySelector('.arc32-played-row');if(row)row.classList.add('arc32-deal-fx');
+}
+function arcTableVerdictCue(center,h,names){
+ if(!h||h.accuser===null||h.revealed===null)return;
+ const table=center.parentElement||center,receiver=table.querySelector('[data-arc-seat="'+h.loser+'"]');
+ const overlay=miniNode(table,'div','arc32-verdict-fx '+(h.lie?'is-caught':'is-false'));overlay.setAttribute('aria-hidden','true');
+ const shout=miniNode(overlay,'div','arc32-shout');miniNode(shout,'span','arc32-shout-who',names[h.accuser]==='Vous'?'Vous accusez':names[h.accuser]+' accuse');miniNode(shout,'strong','','MENTEUR !');
+ const outcome=miniNode(overlay,'div','arc32-verdict-stamp');miniNode(outcome,'strong','',h.lie?'Bluff démasqué !':'Accusation ratée !');
+ const line=miniNode(outcome,'div','arc32-verdict-detail');miniNode(line,'span','arc32-transfer-text',h.amount+' carte'+(h.amount===1?'':'s')+' → '+names[h.loser]);
+ const seal=miniNode(line,'span','arc32-verdict-seal'+(h.lie?'':' is-broken'),h.lie?'✦ Sceau conservé':'✧ −1 sceau');
+ if(!h.lie){const shard=miniNode(seal,'span','arc32-seal-shard','✦');shard.setAttribute('aria-hidden','true');}
+ const revealed=center.querySelector('.arc32-reveal-row');if(revealed)revealed.classList.add('arc32-reveal-fx');
+ if(receiver){
+  receiver.classList.add('arc32-pile-receiver');if(!h.lie)receiver.classList.add('arc32-seal-lost');
+  if(typeof table.getBoundingClientRect==='function'&&typeof receiver.getBoundingClientRect==='function'){
+   const t=table.getBoundingClientRect(),r=receiver.getBoundingClientRect();
+   const chip=miniNode(overlay,'span','arc32-fx-transfer','▤ '+h.amount);chip.style.setProperty('--arc32-dx',(r.left+r.width/2-t.left-t.width/2)+'px');chip.style.setProperty('--arc32-dy',(r.top+r.height/2-t.top-t.height/2)+'px');
+  }
+ }
+ setTimeout(()=>{if(overlay.isConnected)overlay.remove();if(receiver){receiver.classList.remove('arc32-pile-receiver','arc32-seal-lost');}},3000);
+}
 function arcTableGame(n){
  const root=miniLayout('Les Arcanes du Cercle');if(!arcaneGuard(root))return;root.classList.add('arc-root');
  const board=miniNode(root,'div','arc-board arc32-board');const s=arcTableNew(n);
- let selected=[],phase='turn',notice='',last=null,timer=null,closed=false,reactionIndex=0;
+ let selected=[],phase='turn',notice='',last=null,timer=null,closed=false,reactionIndex=0,verdictCue=null,dealCue=false;
  function later(fn,ms){clearTimeout(timer);timer=setTimeout(()=>{if(!closed&&root.isConnected)fn()},ms)}
  function nextActor(){return s.pending?(s.pending.actor+1)%n:s.turn}
  function nextRank(){return s.pending?(s.pending.rank+1)%8:s.rank}
  function finish(accuser){
-  if(phase!=='pending'||!s.pending)return;clearTimeout(timer);last=arcTableResolve(s,accuser);selected=[];notice=arcTableResultText(last);phase=s.winner===null?'result':'finished';render();
+  if(phase!=='pending'||!s.pending)return;clearTimeout(timer);last=arcTableResolve(s,accuser);verdictCue=accuser===null?null:last;selected=[];notice=arcTableResultText(last);phase=s.winner===null?'result':'finished';render();
   if(phase==='result'&&accuser!==0&&last.actor!==0)later(next,3500);
  }
  function next(){if(phase!=='result')return;selected=[];phase='turn';notice='';render();scheduleBot()}
@@ -368,7 +391,7 @@ function arcTableGame(n){
   if(!['turn','pending'].includes(phase)||actor!==nextActor())return;
   clearTimeout(timer);
   if(s.pending){last=arcTableResolve(s,null);if(s.winner!==null){selected=[];phase='finished';notice=arcTableResultText(last);render();return;}}
-  arcTablePlay(s,cards);selected=[];reactionIndex=0;phase='pending';
+  arcTablePlay(s,cards);dealCue=true;selected=[];reactionIndex=0;phase='pending';
   notice=arcTableAnnouncement(arcTableNames[s.pending.actor],s.pending.rank,s.pending.count);render();later(advance,5000);
  }
  function scheduleBot(){if(phase==='turn'&&s.turn!==0)later(()=>play(arcTableBotCard(s.hands[s.turn],s.rank,s.turn,Math.random,s.seals.filter((_,i)=>i!==s.turn)),s.turn),2400)}
@@ -381,6 +404,7 @@ function arcTableGame(n){
   const center=arcTableFelt(board,arcTableNames.slice(0,n).map((name,i)=>({name,bot:i!==0,count:s.hands[i].length,seals:s.seals[i]})),0,active,done);
   const mode=pending?'pending':phase==='result'||done?'result':selected.length?'select':'turn';
   arcTableCenter(center,rank,s.pile.length,mode,pending?.count??(mode==='select'?selected.length:mode==='result'?last?.count??0:0),mode==='result'?last?.revealed:null,pending?arcTableNames[pending.actor]:null);
+  if(dealCue){arcTableDealCue(center);dealCue=false;}if(verdictCue){arcTableVerdictCue(center,verdictCue,arcTableNames);verdictCue=null;}
   const stage=miniNode(board,'div','arc32-below-felt');
   if(done||phase==='result'){const status=miniNode(stage,'p','arc-feedback',done?(s.winner===0?'Victoire !':arcTableNames[s.winner]+' remporte la partie.'):arcTableShortVerdict(last));status.setAttribute('role','status');}
   const controls=miniNode(stage,'div','arc-actions');
@@ -420,7 +444,7 @@ function arcMultiMenu(){
 function arcMultiOpen(initial){
  const root=miniLayout('Les Arcanes · Multijoueur');if(!arcaneGuard(root))return;root.classList.add('arc-root');
  const board=miniNode(root,'div','arc32-online');const error=miniNode(root,'p','arc-feedback');error.setAttribute('role','status');
- let s=initial,selected=[],busy=false,currentAction='',queued=null,closed=false,timer=null;
+ let s=initial,selected=[],busy=false,currentAction='',queued=null,closed=false,timer=null,verdictCue=null,dealCue=false;
  try{localStorage.setItem('arcane_room_resume',s.code)}catch(e){}
  function stop(){closed=true;clearInterval(timer)}
  async function act(action,extra={}){
@@ -431,7 +455,10 @@ function arcMultiOpen(initial){
    const next=await arcMultiCall(action,s.code,extra.bots??null,extra.cards??null,action==='play'&&extra.move_id!=null?-extra.move_id:['pass','accuse','confirm'].includes(action)?extra.move_id??s.game?.pending?.move_id:s.version);
    if(closed||!root.isConnected)return;
    if(next.left){stop();try{localStorage.removeItem('arcane_room_resume')}catch(e){}arcMultiMenu();return}
-   const changed=next.version!==s.version;s=next;
+   const changed=next.version!==s.version;
+   const fresh=(next.game?.history||[]).slice(s.game?.history?.length||0).filter(h=>h.accuser!==null);if(fresh.length)verdictCue=fresh.at(-1);
+   if(next.game?.pending&&next.game.pending.move_id!==s.game?.pending?.move_id)dealCue=true;
+   s=next;
    if(action!=='status'||changed)error.textContent='';
    if(action==='play'||action==='confirm')selected=[];
    if(changed||action!=='status')render();
@@ -463,10 +490,11 @@ function arcMultiOpen(initial){
   const center=arcTableFelt(surface,s.seats.map((seat,i)=>({...seat,name:names[i]})),s.me,active,done);
   const mode=p?'pending':selected.length?'select':last?.revealed?'verdict':'turn';
   arcTableCenter(center,rank,g.pile_count,mode,p?.count??(mode==='select'?selected.length:mode==='verdict'?last?.count??0:0),mode==='verdict'?last?.revealed:null,p?names[p.actor]:null);
+  if(dealCue){arcTableDealCue(center);dealCue=false;}if(verdictCue){arcTableVerdictCue(center,verdictCue,names);verdictCue=null;}
   const stage=miniNode(surface,'div','arc32-below-felt');
   if(done){const status=miniNode(stage,'p','arc-feedback',g.winner===s.me?'Victoire !':names[g.winner]+' remporte la partie.');status.setAttribute('role','status');}
   if(canReact){const actions=miniNode(stage,'div','arc-actions');arenaButton(actions,'✦ Menteur ! ('+s.seats[s.me].seals+')',()=>act('accuse',{move_id:p.move_id})).classList.add('arc32-accuse');}
-  if(!p&&last&&last.accuser!==null)miniNode(stage,'p','arc32-last',arcTableShortVerdict(last,names));
+  if(!p&&last&&last.accuser!==null)miniNode(stage,'p','arc32-last',arcTableShortVerdict(last,names)).setAttribute('role','status');
   if(done){arenaButton(stage,'Retour aux salons',()=>{stop();try{localStorage.removeItem('arcane_room_resume')}catch(e){}arcMultiMenu()}).classList.add('primary');}
   if(canPlay)arcTablePlayControl(stage,playRank,selected,()=>{if(selected.length)act('play',{cards:[...selected],move_id:p?.move_id})});
   miniNode(surface,'h3','arc-hand-title','Votre main');
