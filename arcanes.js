@@ -1,4 +1,4 @@
-/* Les Arcanes du Cercle — seven distinct cards, simultaneous selection. Local practice only. */
+/* Les Arcanes du Cercle — original hidden-card bluff game, local practice. */
 const arcaneCards=Object.freeze([
  {name:'L’Astre',symbol:'☀',tone:'astre',motto:'La lumière dévoile les secrets.'},
  {name:'La Lune',symbol:'☾',tone:'lune',motto:'Les ombres protègent les mystères.'},
@@ -10,91 +10,97 @@ const arcaneCards=Object.freeze([
 ]);
 const arcaneShort=['Astre','Lune','Voile','Clef','Sablier','Couronne','Grimoire'];
 const arcaneDeck=()=>arcaneCards.map((_,i)=>i);
-function arcaneResult(a,b){if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>6||b>6)throw Error('Arcane invalide');const gap=(b-a+7)%7;return gap===0?0:gap<=3?1:-1}
-function arcaneWins(i){return arcaneDeck().filter(j=>arcaneResult(i,j)===1)}
-function arcaneBotChoice(hand,opponent,random=Math.random){
- if(!hand.length||!opponent.length)throw Error('Main vide');
- if(random()<.38)return hand[Math.floor(random()*hand.length)];
- const values=hand.map(i=>opponent.reduce((s,j)=>s+arcaneResult(i,j),0));
- const max=Math.max(...values),best=hand.filter((_,k)=>values[k]===max);
- return best[Math.floor(random()*best.length)];
+
+const arcanePowers=Object.freeze([
+ {name:'Vérité',short:'Révèle un ancien pli',detail:'Révèle la plus ancienne carte adverse encore cachée, jouée lors d’une manche précédente.'},
+ {name:'Larcin',short:'Vole 1 influence',detail:'Prend un point d’influence à l’adversaire s’il en possède, sauf si le Voile le protège.'},
+ {name:'Protection',short:'Bloque le vol',detail:'Empêche l’adversaire de vous voler de l’influence pendant cette manche.'},
+ {name:'Sabotage',short:'Annule le pouvoir adverse',detail:'Neutralise le pouvoir adverse cette manche. Deux Clefs se neutralisent.'},
+ {name:'Seconde chance',short:'Récupère 1 soupçon',detail:'Récupère un jeton de soupçon, dans la limite de deux.'},
+ {name:'Ambition',short:'+2 influence',detail:'Gagne deux points d’influence.'},
+ {name:'Usurpation',short:'Copie votre dernier pouvoir',detail:'Reproduit votre dernier pouvoir effectivement activé. Sans précédent, le Grimoire reste sans effet.'}
+]);
+function arcaneNew(){return {you:arcaneDeck(),bot:arcaneDeck(),claimsA:[],claimsB:[],history:[],a:0,b:0,suspA:2,suspB:2,lastA:null,lastB:null}}
+function arcaneResolve(s,a,claimA,b,claimB,accA=false,accB=false){
+ if(s.history.length>=7||!s.you.includes(a)||!s.bot.includes(b)||!arcaneDeck().includes(claimA)||!arcaneDeck().includes(claimB)||s.claimsA.includes(claimA)||s.claimsB.includes(claimB))throw Error('Choix invalide');
+ if((accA&&s.suspA<1)||(accB&&s.suspB<1))throw Error('Soupçon indisponible');
+ const n={...s,you:s.you.filter(i=>i!==a),bot:s.bot.filter(i=>i!==b),claimsA:[...s.claimsA,claimA],claimsB:[...s.claimsB,claimB],history:s.history.map(h=>({...h})),suspA:s.suspA-(accA?1:0),suspB:s.suspB-(accB?1:0)};
+ const events=[];let cancelledA=false,cancelledB=false;
+ if(accA){if(b!==claimB){n.a++;cancelledB=true;events.push('Vous démasquez l’Oracle : +1 influence, son pouvoir est annulé.')}else{n.b++;events.push('L’Oracle disait vrai : +1 influence pour lui.');}}
+ if(accB){if(a!==claimA){n.b++;cancelledA=true;events.push('L’Oracle vous démasque : +1 influence pour lui, votre pouvoir est annulé.')}else{n.a++;events.push('L’Oracle vous accuse à tort : +1 influence pour vous.');}}
+ let pa=cancelledA?null:claimA===6?s.lastA:claimA,pb=cancelledB?null:claimB===6?s.lastB:claimB;
+ if(!cancelledA&&claimA===6&&pa===null)events.push('Votre Grimoire n’a pas encore de pouvoir à copier.');
+ if(!cancelledB&&claimB===6&&pb===null)events.push('Le Grimoire de l’Oracle n’a pas encore de pouvoir à copier.');
+ const keyA=pa===3,keyB=pb===3;if(keyA){pb=null;events.push('Votre Clef neutralise le pouvoir de l’Oracle.')}if(keyB){pa=null;events.push('La Clef de l’Oracle neutralise votre pouvoir.')}
+ if(pa===5){n.a+=2;events.push('Votre Couronne : +2 influence.')}if(pb===5){n.b+=2;events.push('Couronne de l’Oracle : +2 influence.')}
+ const stealA=pa===1&&pb!==2&&n.b>0,stealB=pb===1&&pa!==2&&n.a>0;
+ if(stealA){n.a++;n.b--;events.push('Votre Lune vole 1 influence.')}else if(pa===1)events.push(pb===2?'Le Voile de l’Oracle bloque votre vol.':'L’Oracle ne possède rien à voler.');
+ if(stealB){n.b++;n.a--;events.push('La Lune de l’Oracle vole 1 influence.')}else if(pb===1)events.push(pa===2?'Votre Voile bloque le vol.':'Vous ne possédez rien à voler.');
+ if(pa===2&&pb!==1)events.push('Votre Voile vous protège cette manche.');if(pb===2&&pa!==1)events.push('Le Voile de l’Oracle le protège cette manche.');
+ if(pa===4){const before=n.suspA;n.suspA=Math.min(2,n.suspA+1);events.push(before===n.suspA?'Vos soupçons sont déjà au maximum.':'Vous récupérez un soupçon.')}
+ if(pb===4){const before=n.suspB;n.suspB=Math.min(2,n.suspB+1);events.push(before===n.suspB?'Les soupçons de l’Oracle sont déjà au maximum.':'L’Oracle récupère un soupçon.')}
+ if(pa===0){const h=n.history.find(x=>!x.revealB);if(h){h.revealB=true;events.push('Votre Astre dévoile un ancien pli adverse : '+arcaneCards[h.b].name+'.')}else events.push('Votre Astre ne trouve aucun ancien pli caché.')}
+ if(pb===0){const h=n.history.find(x=>!x.revealA);if(h){h.revealA=true;events.push('L’Astre de l’Oracle dévoile un de vos anciens plis.')}else events.push('L’Astre de l’Oracle ne trouve aucun ancien pli caché.')}
+ if(pa!==null)n.lastA=pa;if(pb!==null)n.lastB=pb;
+ if(!events.length)events.push('Aucune accusation : les pouvoirs annoncés s’appliquent normalement.');
+ n.history.push({a,b,claimA,claimB,accA,accB,revealA:accB,revealB:accA,events,deltaA:n.a-s.a,deltaB:n.b-s.b});
+ return n;
 }
-function arcanePresage(hand,opponent,random=Math.random){
- const first=arcaneBotChoice(hand,opponent,random);
- if(hand.length===1)return [first];
- // Diversify the prediction: the second card covers different adversary responses.
- const remaining=hand.filter(i=>i!==first);
- if(random()<.35)return [first,remaining[Math.floor(random()*remaining.length)]];
- const values=remaining.map(i=>opponent.reduce((total,j)=>total+Math.max(arcaneResult(first,j),arcaneResult(i,j)),0));
- const max=Math.max(...values),best=remaining.filter((_,k)=>values[k]===max);
- return [first,best[Math.floor(random()*best.length)]];
+function arcaneBotPlan(s,rng=Math.random){
+ const options=arcaneDeck().filter(i=>!s.claimsB.includes(i));if(!options.length)throw Error('Pas d’annonce');
+ const score=i=>[s.history.some(h=>!h.revealA)?1.7:.25,s.a>0?2.3:.45,s.b>0?1.05:.3,1.3,s.suspB<2?2.05:.4,3,s.lastB===5?2.75:s.lastB===null?.1:1.75][i];
+ const claim=rng()<.34?options[Math.floor(rng()*options.length)]:options.reduce((best,i)=>score(i)+(s.bot.includes(i)?.45:0)>score(best)+(s.bot.includes(best)?.45:0)?i:best,options[0]);
+ const other=s.bot.filter(i=>i!==claim);const actual=s.bot.includes(claim)&&(!other.length||rng()<.66)?claim:(other.length?other[Math.floor(rng()*other.length)]:s.bot[0]);
+ return {actual,claim};
 }
-function arcanePairValid(hand,pair){return Array.isArray(pair)&&pair.length===Math.min(2,hand.length)&&new Set(pair).size===pair.length&&pair.every(i=>hand.includes(i))}
-function arcaneBotSeal(card,opposing,seals,round,random=Math.random){
- if(!seals)return false;
- const chance=opposing.filter(i=>arcaneResult(card,i)===1).length/opposing.length;
- return chance>0&&(round===7||random()<(chance===1?.93:chance>=.5?.6:.08));
-}
-function arcaneNew(){return {you:arcaneDeck(),bot:arcaneDeck(),history:[],a:0,b:0,sealsA:2,sealsB:2}}
-function arcaneRound(s,a,b,useA=false,useB=false){
- if(!s.you.includes(a)||!s.bot.includes(b)||s.history.length>=7)throw Error('Carte déjà jouée');
- if((useA&&s.sealsA<1)||(useB&&s.sealsB<1))throw Error('Sceau indisponible');
- const result=arcaneResult(a,b),gainA=result===1?(useA?2:1):0,gainB=result===-1?(useB?2:1):0;
- return {you:s.you.filter(i=>i!==a),bot:s.bot.filter(i=>i!==b),history:[...s.history,{a,b,result,useA,useB,gainA,gainB}],a:s.a+gainA,b:s.b+gainB,sealsA:s.sealsA-(useA?1:0),sealsB:s.sealsB-(useB?1:0)};
+function arcaneBotAccuse(s,claim,rng=Math.random){
+ if(!s.suspB)return false;
+ // Only previously revealed cards and public announcements are used. No access to the actual hidden choice.
+ if(s.history.some(h=>h.revealA&&h.a===claim))return true;
+ const high=claim===5||claim===6&&s.lastA===5;
+ return rng()<(high?.43:.22)+(s.history.length>=5?.16:0);
 }
 function arcaneCard(parent,i,{button=false,selected=false,onClick,small=false}={}){
- const c=arcaneCards[i],el=miniNode(parent,button?'button':'div','arc-card arc-'+c.tone+(selected?' is-selected':'')+(small?' arc-small':''));
- if(button){el.type='button';el.setAttribute('aria-pressed',String(selected));el.setAttribute('aria-label',c.name+' bat '+arcaneWins(i).map(j=>arcaneCards[j].name).join(', '));el.onclick=onClick}
- const art=miniNode(el,'span','arc-card-art');miniNode(art,'span','arc-card-sig',c.symbol).setAttribute('aria-hidden','true');miniNode(el,'span','arc-card-name',c.name);const dom=miniNode(el,'span','arc-card-dom');miniNode(dom,'span','arc-dom-label','Domine');miniNode(dom,'span','arc-dom-names',arcaneWins(i).map(j=>arcaneShort[j]).join(' · '));return el;
+ const c=arcaneCards[i],p=arcanePowers[i],el=miniNode(parent,button?'button':'div','arc-card arc-'+c.tone+(selected?' is-selected':'')+(small?' arc-small':''));
+ if(button){el.type='button';el.setAttribute('aria-pressed',String(selected));el.setAttribute('aria-label',c.name+' : '+p.detail);el.onclick=onClick}
+ const art=miniNode(el,'span','arc-card-art');miniNode(art,'span','arc-card-sig',c.symbol).setAttribute('aria-hidden','true');
+ miniNode(el,'span','arc-card-name',c.name);const dom=miniNode(el,'span','arc-card-dom');miniNode(dom,'span','arc-dom-label',p.name);miniNode(dom,'span','arc-dom-names',p.short);return el;
 }
 function arcaneBack(parent){const b=miniNode(parent,'div','arc-card arc-back');miniNode(b,'span','arc-card-border');miniNode(b,'span','arc-card-sig','✦');miniNode(b,'span','arc-card-name','Le Cercle');return b}
 function arcaneGuard(root){if(user?.id&&profile&&!guestToken)return true;miniNode(root,'p','','Rejoignez le Cercle pour accéder aux Arcanes.');return false}
+
 function arcaneRules(root){
- const d=miniNode(root,'details','arc-rules');miniNode(d,'summary','','Règles des Arcanes');
- miniNode(d,'p','','Vous et l’Oracle commencez avec les mêmes sept cartes et deux sceaux de puissance.');
+ const d=miniNode(root,'details','arc-rules');miniNode(d,'summary','','Règles de la bataille menteuse');
+ miniNode(d,'p','','Sept cartes, deux jetons de soupçon et zéro influence au départ. Votre objectif : avoir plus d’influence que l’Oracle après sept manches.');
  const steps=miniNode(d,'ol','arc-rules-steps');
- miniNode(steps,'li','','Présages : sélectionnez deux cartes de votre main. Les deux joueurs révèlent leurs présages.');
- miniNode(steps,'li','','Choix secret : jouez l’une des deux cartes annoncées. Vous pouvez engager un sceau. La carte non jouée retourne dans votre main.');
- miniNode(steps,'li','','Révélation : chaque carte domine les trois noms inscrits sur sa face. Une victoire vaut 1 point, ou 2 avec un sceau. Une défaite ou une égalité vaut 0 ; un sceau engagé est alors perdu.');
- miniNode(steps,'li','','Fin : les cartes jouées quittent la main. Après sept manches, le meilleur score gagne. À la dernière carte, passez directement au choix secret.');
- miniNode(d,'p','','Entraînement contre l’Oracle : aucun Élo, aucun prestige.');miniNode(d,'h4','','Affinités des sept cartes');
- const t=miniNode(d,'table','arc-table'),head=miniNode(t,'thead'),hr=miniNode(head,'tr');miniNode(hr,'th','','Arcane');miniNode(hr,'th','','Domine');const body=miniNode(t,'tbody');arcaneCards.forEach((card,i)=>{const r=miniNode(body,'tr');miniNode(r,'th','',card.symbol+' '+card.name);miniNode(r,'td','',arcaneWins(i).map(j=>arcaneCards[j].name).join(' · '))});
+ miniNode(steps,'li','','Posez une carte face cachée. Annoncez son nom véritable ou celui d’un autre Arcane encore jamais annoncé par vous.');
+ miniNode(steps,'li','','Les annonces sont dévoilées ensemble, mais les cartes restent cachées. Croyez votre adversaire ou dépensez un soupçon pour l’accuser.');
+ miniNode(steps,'li','','Si le mensonge est démasqué : le menteur perd son pouvoir et l’accusateur gagne 1 influence. Si l’accusation est fausse : l’accusé gagne 1 influence et conserve son pouvoir. Sans accusation, le pouvoir annoncé s’applique, même si c’est un mensonge.');
+ miniNode(steps,'li','','Les pouvoirs restants s’appliquent ensemble. Les Clefs annulent d’abord les pouvoirs adverses, puis les Couronnes et les vols sont résolus. Le Voile bloque le vol ; les autres pouvoirs agissent ensuite.');
+ miniNode(steps,'li','','Chaque carte posée et chaque annonce sont consommées après la manche. Les cartes non démasquées restent cachées. Les scores ne descendent pas sous zéro. Le meilleur score après sept manches l’emporte.');
+ miniNode(d,'h4','','Pouvoirs des Arcanes');
+ for(let i=0;i<arcaneCards.length;i++){const p=miniNode(d,'p','arc-power-rule');miniNode(p,'strong','',arcaneCards[i].name+' · '+arcanePowers[i].name+' — ');miniNode(p,'span','',arcanePowers[i].detail);}
+ miniNode(d,'p','','Entraînement contre l’Oracle : aucun Élo ni prestige.');
 }
 function arcaneMenu(){
  const root=miniLayout('Les Arcanes du Cercle');if(!arcaneGuard(root))return;root.classList.add('arc-root');
- miniNode(root,'p','arc-intro','Sept cartes, deux sceaux, sept manches. Annoncez vos présages, lisez ceux de l’Oracle et scellez votre choix.');
+ miniNode(root,'p','arc-intro','Sept cartes, sept annonces. Dites la vérité ou bluffez, démasquez l’Oracle et accumulez de l’influence.');
  const sample=miniNode(root,'div','arc-showcase');[0,3,5].forEach(i=>arcaneCard(sample,i));
  arenaButton(root,'Apprendre à jouer',arcaneTutorial).classList.add('primary');
- arenaButton(root,'Affronter le bot',arcaneBot);
+ arenaButton(root,'Affronter l’Oracle',arcaneBot);
  miniNode(root,'p','arc-muted','Entraînement sans Élo ni prestige. Le duel compétitif sera disponible après validation du serveur.');
  arcaneRules(root);arenaButton(root,'Retour aux mini-jeux',miniGames);
 }
 function arcaneTutorial(){
  const root=miniLayout('Initiation aux Arcanes');if(!arcaneGuard(root))return;root.classList.add('arc-root');
- const lessons=[{title:'Lire une carte',instruction:'Le Voile est révélé. Choisissez une carte qui le domine.',enemy:2,hand:[0,2,4],test:r=>r===1,success:'L’Astre domine le Voile : vous gagnez un point.'},{title:'Éviter le piège',instruction:'La Couronne se prépare. Sélectionnez une carte qui la bat.',enemy:5,hand:[1,3,5],test:r=>r===1,success:'La Clef domine la Couronne. Observer les affinités permet de choisir sans hasard.'},{title:'Préserver votre main',instruction:'Le Sablier est la dernière carte adverse. Sélectionnez-la aussi pour obtenir une égalité.',enemy:4,hand:[0,4,5],test:r=>r===0,success:'Deux cartes identiques ne donnent aucun point. Chaque carte ne peut être jouée qu’une fois.'}];
  let step=0;
- function render(){root.textContent='';const l=lessons[step];miniNode(root,'small','arc-muted','Étape '+(step+1)+' / '+lessons.length);miniNode(root,'h3','',l.title);miniNode(root,'p','',l.instruction);const foe=miniNode(root,'div','arc-tutorial-foe');arcaneCard(foe,l.enemy);const hand=miniNode(root,'div','arc-hand arc-tutorial-hand');const feedback=miniNode(root,'p','arc-feedback','');feedback.setAttribute('role','status');const next=miniNode(root,'div','arc-actions');let done=false;for(const i of l.hand)arcaneCard(hand,i,{button:true,onClick:()=>{if(done)return;const r=arcaneResult(i,l.enemy);if(!l.test(r)){feedback.textContent='Pas encore : '+arcaneCards[i].name+' domine '+arcaneWins(i).map(j=>arcaneCards[j].name).join(', ')+'. Réessayez.';return;}done=true;feedback.textContent=l.success;feedback.classList.add('success');hand.querySelectorAll('button').forEach(b=>b.disabled=true);arenaButton(next,step===lessons.length-1?'Découvrir les présages':'Étape suivante',()=>{if(step===lessons.length-1)arcaneStrategyLesson(root);else{step++;render()}}).classList.add('primary')}});arcaneRules(root);arenaButton(root,'Retour aux Arcanes',arcaneMenu);}
- render();
+ function render(){root.textContent='';miniNode(root,'small','arc-muted','Étape '+(step+1)+' / 3');const row=miniNode(root,'div','arc-showcase'),text=miniNode(root,'p','arc-feedback');text.setAttribute('role','status');const actions=miniNode(root,'div','arc-actions');
+  if(step===0){miniNode(root,'h3','','Un mensonge utile');arcaneCard(row,3);arcaneCard(row,5);text.textContent='Vous avez posé la Clef. Annoncez la Couronne pour tenter de gagner deux points à la place.';arenaButton(actions,'Annoncer la Couronne',()=>{text.textContent='L’Oracle vous croit : le pouvoir de la Couronne s’applique. +2 influence !';actions.textContent='';arenaButton(actions,'Étape suivante',()=>{step++;render()}).classList.add('primary')}).classList.add('primary');}
+  else if(step===1){miniNode(root,'h3','','Démasquer un mensonge');arcaneBack(row);arcaneCard(row,5);text.textContent='L’Oracle prétend jouer la Couronne. Votre Astre avait révélé sa Couronne dans un ancien pli : il ne peut plus l’avoir.';arenaButton(actions,'Démasquer',()=>{row.textContent='';arcaneCard(row,1);text.textContent='C’était la Lune : vous gagnez 1 influence et annulez son pouvoir annoncé.';actions.textContent='';arenaButton(actions,'Étape suivante',()=>{step++;render()}).classList.add('primary')}).classList.add('primary');}
+  else{miniNode(root,'h3','','Attention aux accusations');arcaneBack(row);arcaneCard(row,4);text.textContent='L’Oracle annonce le Sablier. Il vous reste un soupçon, mais aucun indice de mensonge. Croire ou accuser ?';for(const [label,acc] of [['Croire',false],['Démasquer',true]])arenaButton(actions,label,()=>{row.textContent='';arcaneCard(row,4);text.textContent=acc?'Le Sablier était bien joué : l’Oracle reçoit 1 influence. Votre soupçon est consommé.':'Le Sablier était bien joué. Vous conservez votre soupçon pour plus tard.';actions.textContent='';arenaButton(actions,'Affronter l’Oracle',arcaneBot).classList.add('primary')});}
+  arcaneRules(root);arenaButton(root,'Retour aux Arcanes',arcaneMenu);
+ }render();
 }
-function arcaneMatchups(parent,card,opponents){
- const row=miniNode(parent,'div','arc-matchups');for(const j of opponents){const result=arcaneResult(card,j);const label=result===1?'Domine':result===-1?'Perd contre':'Égalité avec';miniNode(row,'span','arc-match '+(result===1?'win':result===-1?'loss':'tie'),label+' '+arcaneShort[j]);}return row
-}
-function arcaneSealButton(parent,enabled,on,click){
- const b=arenaButton(parent,on?'✦ Sceau engagé · retirer':'✦ Engager un sceau',click);b.classList.add('arc-seal-button');b.setAttribute('aria-pressed',String(on));b.disabled=!enabled;return b
-}
-function arcaneStrategyLesson(root){
- let pair=[],selected=null,seal=false,phase='pair';const hand=[0,2,4],enemy=[1,5];
- function paint(){root.textContent='';miniNode(root,'h3','','Présages et sceaux');miniNode(root,'p','',phase==='pair'?'Choisissez deux cartes : votre adversaire connaîtra seulement ces deux possibilités.':phase==='choice'?'L’adversaire annonce Lune et Couronne. Choisissez votre carte finale et décidez si vous engagez un sceau.':'Le choix adverse était la Couronne. Le sceau double seulement vos points en cas de victoire.');
-  if(phase==='done'){const result=arcaneResult(selected,5);const row=miniNode(root,'div','arc-tabletop');arcaneCard(row,selected);arcaneCard(row,5);miniNode(root,'p','arc-feedback',result===1?'Victoire : '+(seal?'2 points !':'1 point !'):result===-1?'Défaite : aucun point.':'Égalité : aucun point.');arenaButton(root,'Affronter le bot',arcaneBot).classList.add('primary');arenaButton(root,'Recommencer l’exercice',()=>arcaneStrategyLesson(root));return;}
-  if(phase==='choice'){const row=miniNode(root,'div','arc-offer-row');for(const i of enemy)arcaneCard(row,i);}
-  const row=miniNode(root,'div','arc-hand arc-tutorial-hand');for(const i of phase==='pair'?hand:pair){arcaneCard(row,i,{button:true,selected:phase==='pair'?pair.includes(i):selected===i,onClick:()=>{if(phase==='pair'){if(pair.includes(i))pair=pair.filter(j=>j!==i);else if(pair.length<2)pair=[...pair,i];}else selected=i;paint()}});}
-  const actions=miniNode(root,'div','arc-actions');
-  if(phase==='pair'){const btn=arenaButton(actions,'Révéler les présages',()=>{if(pair.length===2){phase='choice';paint()}});btn.classList.add('primary');btn.disabled=pair.length!==2;}
-  else{if(selected!==null)arcaneMatchups(root,selected,enemy);arcaneSealButton(actions,true,seal,()=>{seal=!seal;paint()});const btn=arenaButton(actions,'Sceller mon choix',()=>{if(selected!==null){phase='done';paint()}});btn.classList.add('primary');btn.disabled=selected===null;}
-  arenaButton(root,'Retour aux Arcanes',arcaneMenu);
- }paint();
-}
-/* A real hand is a fan of overlapping cards. Only the player's cards show their faces. */
 function arcaneFan(parent,count,kind,label){
  const wrap=miniNode(parent,'div','arc-fan-wrap arc-'+kind+'-fan');const shell=miniNode(wrap,'div','arc-fan-shell');
  const fan=miniNode(shell,'div','arc-fan');fan.setAttribute('role','group');fan.setAttribute('aria-label',label);
@@ -105,70 +111,50 @@ function arcaneOpponentFan(parent,count){
  const wrap=miniNode(parent,'div','arc-opponent-hand');miniNode(wrap,'small','arc-offer-title','Main de l’Oracle · '+count+' carte'+(count===1?'':'s'));
  const fan=arcaneFan(wrap,count,'opponent','Cartes cachées de l’Oracle');for(let i=0;i<count;i++)fan.add(arcaneBack(fan.fan),i);return fan;
 }
+
 function arcaneBot(){
  const root=miniLayout('Les Arcanes du Cercle');if(!arcaneGuard(root))return;root.classList.add('arc-root');
- const board=miniNode(root,'div','arc-board');let state=arcaneNew(),selected=null,offered=[],botOffer=[],committed=null,botSeal=false,seal=false,phase='presage',timer=null;
- // Bot announces two before seeing the player's pair, then commits to one before seeing their final choice.
- function revealOffers(){
-  if(phase!=='presage'||!arcanePairValid(state.you,offered))return;
-  committed=arcaneBotChoice(botOffer,offered);botSeal=arcaneBotSeal(committed,offered,state.sealsB,state.history.length+1);selected=offered.length===1?offered[0]:null;seal=false;phase='choose';
- }
- function startRound(){
-  offered=[];selected=null;committed=null;seal=false;botSeal=false;phase='presage';botOffer=arcanePresage(state.bot,state.you);
-  if(state.you.length===1){offered=state.you.slice();revealOffers();}
- }
- function announce(i){if(phase!=='presage'||!state.you.includes(i))return;if(offered.includes(i))offered=offered.filter(j=>j!==i);else if(offered.length<2)offered=[...offered,i];render();focusCard(i)}
- function focusCard(i){board.querySelector('.arc-hand button[data-arcane="'+i+'"]')?.focus({preventScroll:true})}
+ const board=miniNode(root,'div','arc-board');let state=arcaneNew(),selected=null,claim=null,plan=null,botAcc=false,phase='prepare',timer=null;
+ function startRound(){selected=null;claim=null;botAcc=false;phase='prepare';plan=arcaneBotPlan(state);}
+ function focusCard(i){board.querySelector('.arc-hand button[data-arcane="'+i+'"],.arc-player-fan button[data-arcane="'+i+'"]')?.focus({preventScroll:true})}
  function render(){
   if(!root.isConnected)return;const previousScroll=board.querySelector('.arc-player-fan .arc-fan-shell')?.scrollLeft||0;board.textContent='';
-  const finished=phase==='finished',last=state.history.at(-1),resolved=phase==='resolved'||finished;
-  const round=state.history.length+(resolved?0:1);
-  const score=miniNode(board,'div','arc-score');
-  for(const [name,n,seals] of [['Vous',state.a,state.sealsA],['L’Oracle',state.b,state.sealsB]]){const box=miniNode(score,'div','');miniNode(box,'span','',name);miniNode(box,'strong','',String(n));const tokens=miniNode(box,'span','arc-seal-count',('✦ '.repeat(seals)+'◇ '.repeat(2-seals)).trim());tokens.setAttribute('aria-label',seals+' sceaux disponibles');}
-  miniNode(board,'div','arc-round','Manche '+Math.min(7,round)+' / 7 · entraînement sans Élo');if(!finished)arcaneOpponentFan(board,state.bot.length);miniNode(board,'h3','arc-phase',phase==='presage'?'1. Les Présages':phase==='choose'?'2. Le Choix':phase==='reveal'?'3. La Révélation':finished?'Fin du duel':'3. Résultat');
+  const done=phase==='finished',resolved=phase==='resolved'||done,last=state.history.at(-1),round=state.history.length+(resolved?0:1);
+  const score=miniNode(board,'div','arc-score');for(const [name,n,sus] of [['Vous',state.a,state.suspA],['L’Oracle',state.b,state.suspB]]){const box=miniNode(score,'div','');miniNode(box,'span','',name+' · influence');miniNode(box,'strong','',String(n));const tokens=miniNode(box,'span','arc-seal-count',('✦ '.repeat(sus)+'◇ '.repeat(2-sus)).trim());tokens.setAttribute('aria-label',sus+' soupçons disponibles');}
+  miniNode(board,'div','arc-round','Manche '+Math.min(7,round)+' / 7 · entraînement sans Élo');
+  if(!done&&state.bot.length)arcaneOpponentFan(board,state.bot.length);
+  miniNode(board,'h3','arc-phase',phase==='prepare'?'1. Préparez votre mensonge':phase==='accuse'?'2. Croire ou démasquer ?':phase==='reveal'?'3. Le verdict':done?'Fin du duel':'3. Les pouvoirs');
   const status=miniNode(board,'p','arc-feedback');status.setAttribute('role','status');
-  if(phase==='presage'){
-   status.textContent='Choisissez deux cartes dans votre main. L’Oracle a déjà choisi les siennes.';
-  }else if(phase==='choose'){
-   status.textContent='Les présages sont révélés. Choisissez une seule de vos deux cartes.';
-   miniNode(board,'small','arc-offer-title','Présages de l’Oracle');const row=miniNode(board,'div','arc-offer-row');botOffer.forEach(i=>arcaneCard(row,i));
-   if(selected!==null){miniNode(board,'small','arc-offer-title','Votre confrontation');arcaneMatchups(board,selected,botOffer);}
-  }else{
-   const table=miniNode(board,'div','arc-tabletop'),yours=miniNode(table,'div','arc-seat'),theirs=miniNode(table,'div','arc-seat');miniNode(yours,'small','','Votre Arcane');miniNode(theirs,'small','','Arcane de l’Oracle');
-   if(resolved){arcaneCard(yours,last.a);arcaneCard(theirs,last.b);if(last.useA)miniNode(yours,'small','arc-seal-count','✦ Sceau utilisé');if(last.useB)miniNode(theirs,'small','arc-seal-count','✦ Sceau utilisé');}
-   else{arcaneBack(yours);arcaneBack(theirs);}
-   if(finished)status.textContent=state.a>state.b?'Victoire !':state.a<state.b?'L’Oracle remporte le duel.':'Égalité !';
-   else if(resolved)status.textContent=last.result===1?'Vous remportez '+last.gainA+' point'+(last.gainA>1?'s':'')+' !':last.result===-1?'L’Oracle remporte '+last.gainB+' point'+(last.gainB>1?'s':'')+'.':'Égalité : aucun point.';
-   else status.textContent='Les Arcanes se révèlent…';
+  if(phase==='prepare')status.textContent='Choisissez une vraie carte de votre main, puis annoncez le pouvoir que vous souhaitez faire croire à l’Oracle.';
+  else if(phase==='accuse')status.textContent='L’Oracle annonce '+arcaneCards[plan.claim].name+'. Il peut mentir : croyez-le ou dépensez un soupçon pour le démasquer.';
+  else if(phase==='reveal')status.textContent='Les accusations se résolvent…';
+  else if(done)status.textContent=state.a>state.b?'Victoire !':state.a<state.b?'L’Oracle remporte le duel.':'Égalité !';
+  else status.textContent='La manche est résolue.';
+  if(phase==='accuse'||phase==='reveal'||resolved){
+   const table=miniNode(board,'div','arc-tabletop'),yours=miniNode(table,'div','arc-seat'),theirs=miniNode(table,'div','arc-seat');
+   const ca=resolved?last.claimA:claim,cb=resolved?last.claimB:plan.claim;
+   miniNode(yours,'small','','Votre annonce');arcaneCard(yours,ca);
+   miniNode(theirs,'small','','Annonce de l’Oracle');arcaneCard(theirs,cb);
+   if(resolved){miniNode(yours,'small','arc-private-result','Votre carte : '+arcaneCards[last.a].name+(last.revealA?' · dévoilée':' · restée cachée'));miniNode(theirs,'small','arc-private-result',last.revealB?'Carte dévoilée : '+arcaneCards[last.b].name:'Carte réelle restée cachée');}
   }
-  if(!finished){
-   if(resolved){miniNode(board,'p','arc-muted',state.you.length+' carte(s) restantes. La carte annoncée mais non jouée est revenue dans votre main.')}
-   miniNode(board,'h3','arc-hand-title','Votre main · '+state.you.length+' carte'+(state.you.length===1?'':'s'));
-   const fan=arcaneFan(board,state.you.length,'player','Votre main de cartes');const hand=fan.fan;
-   state.you.forEach((i,index)=>{
-    const selectable=phase==='presage'||(phase==='choose'&&offered.includes(i));const active=phase==='presage'?offered.includes(i):selected===i;
-    const b=arcaneCard(hand,i,{button:selectable,selected:active,onClick:()=>{if(phase==='presage'){announce(i);return;}if(phase!=='choose'||!offered.includes(i))return;selected=i;render();focusCard(i)}});
-    if(selectable)b.dataset.arcane=String(i);else{b.setAttribute('aria-disabled','true');if(phase==='choose')b.classList.add('arc-unavailable')}
-    fan.add(b,index,arcaneShort[i]);
-   });
+  if(phase==='prepare'){
+   miniNode(board,'h3','arc-hand-title','Votre main · '+state.you.length+' carte(s)');
+   const fan=arcaneFan(board,state.you.length,'player','Votre main de cartes');
+   state.you.forEach((i,index)=>{const b=arcaneCard(fan.fan,i,{button:true,selected:selected===i,onClick:()=>{if(phase!=='prepare')return;selected=i;render();focusCard(i)}});b.dataset.arcane=String(i);fan.add(b,index,arcaneShort[i]);});
    fan.shell.scrollLeft=previousScroll;
-   // The fan exposes the titles even when overlapping. The selected cards' matchups remain fully readable.
-   const inspect=miniNode(board,'div','arc-hand-readout');const chosen=phase==='presage'?offered:phase==='choose'&&selected!==null?[selected]:[];
-   if(chosen.length){chosen.forEach(i=>{const line=miniNode(inspect,'div','');miniNode(line,'strong','',arcaneCards[i].name);miniNode(line,'span','','Domine : '+arcaneWins(i).map(j=>arcaneShort[j]).join(' · '));})}
-   else if(phase==='presage')miniNode(inspect,'p','arc-muted','Touchez une carte pour la soulever et lire ses affinités.');
-   if(phase==='presage'||phase==='choose')miniNode(board,'p','arc-fan-hint','Faites glisser la main si nécessaire pour voir toutes les cartes.');
-
+   if(selected!==null)miniNode(board,'p','arc-muted','Carte réellement posée : '+arcaneCards[selected].name+'. Vous pouvez annoncer autre chose.');
+   miniNode(board,'h3','arc-hand-title','Votre annonce');
+   const declarations=miniNode(board,'div','arc-declarations');for(const i of arcaneDeck()){
+    const used=state.claimsA.includes(i);const b=miniNode(declarations,'button','arc-declaration'+(claim===i?' is-selected':''));b.type='button';b.disabled=used;b.setAttribute('aria-pressed',String(claim===i));miniNode(b,'strong','',arcaneCards[i].symbol+' '+arcaneCards[i].name);miniNode(b,'span','',used?'Déjà annoncé':arcanePowers[i].short);b.onclick=()=>{if(phase==='prepare'&&!used){claim=i;render();board.querySelector('.arc-declaration.is-selected')?.focus({preventScroll:true})}};
+   }if(claim!==null){miniNode(board,'p','arc-muted',arcanePowers[claim].detail);if(selected!==null)miniNode(board,'p','arc-bluff-marker',selected===claim?'Vous dites la vérité.':'Votre annonce est un mensonge.');}
+   const action=miniNode(board,'div','arc-actions');const b=arenaButton(action,'Sceller mon annonce',()=>{if(phase!=='prepare'||selected===null||claim===null)return;botAcc=arcaneBotAccuse(state,claim);phase='accuse';render()});b.classList.add('primary');b.disabled=selected===null||claim===null;
   }
-  const action=miniNode(board,'div','arc-actions');
-  if(phase==='presage'){
-   const b=arenaButton(action,'Révéler mes présages ('+offered.length+'/2)',()=>{revealOffers();render()});b.classList.add('primary');b.disabled=!arcanePairValid(state.you,offered);
-  }else if(phase==='choose'){
-   arcaneSealButton(action,state.sealsA>0,seal,()=>{if(phase==='choose'&&state.sealsA>0){seal=!seal;render();board.querySelector('.arc-seal-button')?.focus({preventScroll:true})}});
-   if(seal)miniNode(board,'p','arc-muted','Sceau engagé : une victoire rapporte 2 points ; une égalité ou une défaite consomme le sceau sans bonus.');
-   const b=arenaButton(action,'Sceller mon choix',()=>{if(phase!=='choose'||selected===null||!offered.includes(selected))return;phase='reveal';const a=selected,enemy=committed,useA=seal,useB=botSeal;render();timer=setTimeout(()=>{if(!root.isConnected||phase!=='reveal')return;state=arcaneRound(state,a,enemy,useA,useB);phase=state.history.length===7?'finished':'resolved';render();board.querySelector('.arc-actions button')?.focus({preventScroll:true})},650)});b.classList.add('primary');b.disabled=selected===null;
-  }else if(phase==='resolved')arenaButton(action,'Manche suivante',()=>{startRound();render()}).classList.add('primary');
-  else if(finished){miniNode(board,'p','arc-muted','Votre Élo et votre prestige restent inchangés.');arenaButton(action,'Rejouer',arcaneBot).classList.add('primary');}
-  if(state.history.length){const hist=miniNode(board,'details','arc-history');hist.open=finished;miniNode(hist,'summary','','Historique des manches');const list=miniNode(hist,'ol','');state.history.forEach(h=>miniNode(list,'li','',arcaneCards[h.a].name+(h.useA?' ✦':'')+' / '+arcaneCards[h.b].name+(h.useB?' ✦':'')+' — '+(h.result===1?'victoire +'+h.gainA:h.result===-1?'défaite, adversaire +'+h.gainB:'égalité')))}
+  if(phase==='accuse'){
+   const action=miniNode(board,'div','arc-actions');function decide(acc){if(phase!=='accuse'||acc&&state.suspA<1)return;const a=selected,ca=claim,b=plan.actual,cb=plan.claim,ab=botAcc;phase='reveal';render();timer=setTimeout(()=>{if(!root.isConnected||phase!=='reveal')return;state=arcaneResolve(state,a,ca,b,cb,acc,ab);phase=state.history.length===7?'finished':'resolved';render()},650)}
+   arenaButton(action,'Croire l’Oracle',()=>decide(false)).classList.add('primary');const accuse=arenaButton(action,'✦ Démasquer ('+state.suspA+')',()=>decide(true));accuse.disabled=state.suspA<1;
+  }
+  if(resolved){const events=miniNode(board,'ul','arc-verdict-events');last.events.forEach(e=>miniNode(events,'li','',e));const action=miniNode(board,'div','arc-actions');if(done){miniNode(board,'p','arc-muted','Votre Élo et votre prestige restent inchangés.');arenaButton(action,'Rejouer',arcaneBot).classList.add('primary')}else arenaButton(action,'Manche suivante',()=>{startRound();render()}).classList.add('primary');}
+  const known=miniNode(board,'details','arc-history');miniNode(known,'summary','','Annonces et cartes dévoilées');const list=miniNode(known,'ol','');state.history.forEach(h=>miniNode(list,'li','', 'Vous : '+arcaneShort[h.claimA]+' (carte réelle : '+arcaneShort[h.a]+') · Oracle : '+arcaneShort[h.claimB]+' (carte réelle : '+(h.revealB?arcaneShort[h.b]:'cachée')+')'));if(!state.history.length)miniNode(known,'p','','Aucun pli joué.');
  }
  startRound();render();arcaneRules(root);arenaButton(root,'Retour aux Arcanes',()=>{if(phase==='finished'||confirm('Quitter cet entraînement ?')){clearTimeout(timer);arcaneMenu()}});
 }

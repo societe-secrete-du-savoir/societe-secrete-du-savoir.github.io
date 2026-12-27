@@ -21,7 +21,7 @@ async function miniGames(){
  miniRulesBox(game);
  if(typeof arcaneMenu==='function'){
  const arc=miniNode(root,'article','mini-feature arc-feature');
- miniNode(arc,'h3','','Les Arcanes du Cercle');miniNode(arc,'p','','Deux présages, un choix secret. Anticipez les intentions de l’Oracle et utilisez vos deux sceaux au bon moment. Sept manches pour l’emporter.');
+ miniNode(arc,'h3','','Les Arcanes du Cercle');miniNode(arc,'p','','Une bataille menteuse à sept cartes : annoncez un pouvoir, mentez si vous l’osez et démasquez l’Oracle pour gagner de l’influence.');
  const preview=miniNode(arc,'div','arc-showcase');[0,3,5].forEach(i=>arcaneCard(preview,i));
  arenaButton(arc,'Découvrir les Arcanes',arcaneMenu).classList.add('primary');
  arcaneRules(arc);
