@@ -422,3 +422,41 @@ main:has(#view .arc32-board){max-width:1220px;padding-inline:clamp(6px,1.4vw,16p
  .arc32-illustrated-hand.arc32-hand-dense{gap:3px}
  .arc32-illustrated-hand.arc32-hand-dense .arc32-corner{font-size:9px;padding:1px 2px}
 }
+
+/* Read the turn instantly, then use a genuine overlapping hand with balanced rows. */
+.arc32-turn-banner{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 auto 8px;padding:8px 12px;border:1px solid #c9ab72;border-radius:6px;background:#23392e;color:#f6e2b9;box-shadow:0 2px 6px #0004;text-align:center;line-height:1.15}
+.arc32-turn-banner strong{font-family:"IM Fell English",Georgia,serif;font-size:clamp(18px,3vw,24px);font-weight:bold;overflow-wrap:anywhere;min-width:0}
+.arc32-turn-banner.is-yours{background:#713d43;border-color:#e4c185;color:#fff0d0;box-shadow:0 0 0 1px #e4c18555,0 3px 8px #0004}
+.arc32-turn-dot{color:#e5c27d;font-size:17px;flex-shrink:0}
+.arc32-illustrated-hand.arc32-fanned-hand{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:100%;min-width:0;margin:6px auto 10px;padding:0;overflow:visible}
+.arc32-fan-row{display:flex;flex-flow:row nowrap;justify-content:center;align-items:flex-end;max-width:100%;width:fit-content;padding:12px 8px 8px;isolation:isolate;box-sizing:border-box}
+.arc32-fan-row .arc-card.arc32-card{position:relative;flex:0 0 var(--arc32-card-width,88px);width:var(--arc32-card-width,88px);max-width:var(--arc32-card-width,88px);min-width:0;z-index:var(--arc32-layer,1);margin:0!important;transform-origin:50% 95%;transform:translateY(var(--arc32-rise,0px)) rotate(var(--arc32-angle,0deg));transition:transform .18s ease,box-shadow .18s ease;box-shadow:0 4px 7px #0006}
+.arc32-fan-row .arc-card.arc32-card+.arc-card.arc32-card{margin-left:calc(-1 * var(--arc32-overlap,26px))!important}
+.arc32-fan-row .arc-card.arc32-card.is-selected{transform:translateY(-10px) rotate(0deg);z-index:var(--arc32-layer,1);outline:2px solid #f6d48f!important;outline-offset:1px;box-shadow:0 5px 10px #0006}
+.arc32-fan-row .arc-card.arc32-card:focus-visible{outline:2px solid #f6d48f!important;outline-offset:1px}
+.arc32-fan-row .arc32-card .arc32-corner{display:none}
+.arc32-fan-rail{position:absolute;z-index:6;left:2px;top:3px;display:flex;flex-direction:column;align-items:center;gap:2px;width:var(--arc32-exposed,52px);max-width:calc(100% - 4px);border:1px solid #8e7850;border-radius:4px;padding:3px 1px;background:#f1e4c6f5;color:#33291e!important;font-family:Georgia,serif;line-height:1.04;box-sizing:border-box;pointer-events:none;box-shadow:0 1px 3px #0002}
+.arc32-fan-rail strong{font-size:12px;font-weight:bold;color:#4b3b24;line-height:1}
+.arc32-fan-rail span{font-size:10px;font-weight:normal;overflow-wrap:anywhere;text-align:center;max-width:100%}
+.arc32-fan-row .arc-card.is-selected .arc32-fan-rail{background:#36523a;color:#fff0d3!important;border-color:#d6bb86}
+.arc32-fan-row .arc-card.is-selected .arc32-fan-rail strong{color:#f4dfb2}
+.arc32-fan-row .arc-card.is-selected::after{display:none!important}
+.arc32-fan-row .arc-card.is-selected .arc32-fan-rail:after{content:"✓";font-size:10px;font-weight:bold;color:#f4dfb2}
+.arc32-fanned-hand .arc-card .arc-card-name{font-size:clamp(10px,1.3vw,13px)!important;min-height:1.4em}
+.arc32-fanned-hand.arc32-hand-dense .arc32-fan-rail{padding:2px 1px;gap:1px}
+.arc32-fanned-hand.arc32-hand-dense .arc32-fan-rail strong{font-size:10px}
+.arc32-fanned-hand.arc32-hand-dense .arc32-fan-rail span{font-size:9px}
+.arc32-played-row .arc-card.arc-back+.arc-back{margin-left:-15px!important}
+.arc32-played-row .arc-back:nth-child(1){transform:rotate(-6deg)}
+.arc32-played-row .arc-back:nth-child(2){transform:rotate(-2deg)}
+.arc32-played-row .arc-back:nth-child(3){transform:rotate(2deg)}
+.arc32-played-row .arc-back:nth-child(4){transform:rotate(6deg)}
+@media(max-width:620px){
+ .arc32-turn-banner{min-height:42px;margin-bottom:6px;padding:7px 8px}
+ .arc32-turn-banner strong{font-size:19px}
+ .arc32-fan-row{padding:10px 8px 7px}
+ .arc32-fan-rail{padding:2px 1px;gap:1px}.arc32-fan-rail strong{font-size:11px}.arc32-fan-rail span{font-size:10px}
+ .arc32-fanned-hand.arc32-hand-medium .arc32-fan-rail span,.arc32-fanned-hand.arc32-hand-dense .arc32-fan-rail span{font-size:9px}
+ .arc32-played-row .arc-card.arc-back+.arc-back{margin-left:-13px!important}
+}
+@media(prefers-reduced-motion:reduce){.arc32-fan-row .arc-card.arc32-card{transition:none}}

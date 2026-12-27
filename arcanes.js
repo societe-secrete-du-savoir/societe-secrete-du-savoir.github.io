@@ -258,13 +258,50 @@ function arcTableResultText(h,names=arcTableNames){
  return acc+' : « Menteur ! » '+actor+' : '+revealed.map(arcTableLabel).join(', ')+'. '+(h.lie?'Mensonge démasqué, sceau conservé et l’accusateur prend la main sur le même Arcane.':'Accusation injustifiée, un sceau perdu.')+' '+(loser==='Vous'?'Vous ramassez':loser+' ramasse')+' '+h.amount+' carte'+(h.amount===1?'':'s')+'.';
 }
 function arcTableRevealed(parent,ids){const r=miniNode(parent,'div','arc32-revealed');miniNode(r,'small','','Cartes dévoilées');const row=miniNode(r,'div','arc32-reveal-row');(Array.isArray(ids)?ids:[ids]).forEach(id=>arcTableCard(row,id));}
+// Balanced, overlapping rows: the rank/suit rail always remains exposed.
+function arcTableFanPlan(count,width){
+ const mobile=width<530,card=mobile?(count<=10?(width<310?80:88):count<=20?(width<340?70:76):66):(count<=10?112:count<=20?102:88);
+ const overlap=Math.round(card*(count<=10?.30:count<=20?(width<340?.55:.52):.48));
+ const capacity=Math.max(1,Math.floor((Math.max(1,width-16)-card)/(card-overlap))+1);
+ const rows=Math.max(1,Math.ceil(count/capacity)),base=Math.floor(count/rows),extra=count%rows;
+ return {card,overlap,rows:Array.from({length:rows},(_,i)=>base+(i<extra?1:0)).filter(Boolean)};
+}
 function arcTableHand(parent,hand,selected,canPlay,onSelect){
+ const sorted=[...hand].sort((a,b)=>arcTableRank(a)-arcTableRank(b)||a%4-b%4);
  const density=hand.length>20?' arc32-hand-dense':hand.length>12?' arc32-hand-medium':'';
- const grid=miniNode(parent,'div','arc32-illustrated-hand'+density);grid.style.setProperty('--hand-desktop-count',String(Math.min(8,hand.length)));grid.style.setProperty('--hand-mobile-count',String(Math.min(hand.length,hand.length>20?6:hand.length>12?5:4)));grid.setAttribute('role','group');grid.setAttribute('aria-label','Toutes les cartes de votre main');
- [...hand].sort((a,b)=>arcTableRank(a)-arcTableRank(b)||a%4-b%4).forEach(id=>{
-   const tile=arcTableCard(grid,id,{selected:selected.includes(id),onClick:canPlay?()=>onSelect(id):null});tile.dataset.card=String(id);tile.dataset.rank=String(arcTableRank(id));
-   if(hand.length>12){const label=tile.querySelector('.arc-card-name');if(label)label.textContent=['Lune','Astre','Clef','Voile','Sablier','Couronne','Grimoire','Oracle'][arcTableRank(id)];}
- });return grid;
+ const grid=miniNode(parent,'div','arc32-illustrated-hand arc32-fanned-hand'+density);
+ grid.setAttribute('role','group');grid.setAttribute('aria-label','Toutes les cartes de votre main, triées par Arcane');
+ let measured=0,observer;
+ function draw(width){
+  const plan=arcTableFanPlan(sorted.length,width);measured=width;grid.textContent='';
+  grid.style.setProperty('--arc32-card-width',plan.card+'px');grid.style.setProperty('--arc32-overlap',plan.overlap+'px');
+  grid.style.setProperty('--arc32-exposed',(plan.card-plan.overlap-2)+'px');let pos=0;
+  plan.rows.forEach(count=>{
+   const row=miniNode(grid,'div','arc32-fan-row');
+   for(let j=0;j<count;j++){
+    const id=sorted[pos++],rank=arcTableRank(id),tile=arcTableCard(row,id,{selected:selected.includes(id),onClick:canPlay?()=>onSelect(id):null});
+    tile.dataset.card=String(id);tile.dataset.rank=String(rank);
+    const offset=j-(count-1)/2,angle=offset*Math.min(2.4,10/Math.max(1,count-1));
+    tile.style.setProperty('--arc32-angle',angle+'deg');tile.style.setProperty('--arc32-rise',Math.min(6,Math.abs(offset)*1.55)+'px');tile.style.setProperty('--arc32-layer',String(j+1));
+    const short=['Lune','Astre','Clef','Voile','Sablier','Couronne','Grimoire','Oracle'][rank];
+    const label=tile.querySelector('.arc-card-name');if(label&&hand.length>12)label.textContent=short;
+    const rail=miniNode(tile,'span','arc32-fan-rail');miniNode(rail,'strong','',String(rank+1)+' '+arcTableSuits[id%4][1]);miniNode(rail,'span','',short);
+    rail.setAttribute('aria-hidden','true');
+   }
+  });
+ }
+ draw(grid.clientWidth||parent.clientWidth||360);
+ if(typeof ResizeObserver==='function'){
+  observer=new ResizeObserver(()=>{if(!grid.isConnected){observer.disconnect();return}const w=grid.clientWidth;if(w&&Math.abs(w-measured)>12)draw(w);});
+  observer.observe(grid);
+ }
+ return grid;
+}
+function arcTableTurn(parent,name,upcoming=false){
+ const bar=miniNode(parent,'div','arc32-turn-banner'+(name==='Vous'?' is-yours':''));bar.setAttribute('role','status');
+ miniNode(bar,'span','arc32-turn-dot','✦');
+ miniNode(bar,'strong','',name==='Vous'?(upcoming?'Prochain tour : à vous':'À vous de jouer'):(upcoming?'Prochain tour : '+name:'Au tour de '+name));
+ return bar;
 }
 /* Relative seats keep your own hand at the bottom on every screen. */
 function arcTableFelt(parent,seats,me,active,done){
@@ -340,11 +377,12 @@ function arcTableGame(n){
   const pending=s.pending,done=phase==='finished',rank=pending?.rank??(phase==='result'||done?last?.rank??s.rank:s.rank),active=nextActor(),playRank=nextRank();
   const canPlay=(phase==='turn'||phase==='pending')&&active===0;
   const canReact=phase==='pending'&&pending.actor!==0&&s.seals[0]>0;
+  if(!done)arcTableTurn(board,arcTableNames[active],phase==='result');
   const center=arcTableFelt(board,arcTableNames.slice(0,n).map((name,i)=>({name,bot:i!==0,count:s.hands[i].length,seals:s.seals[i]})),0,active,done);
   const mode=pending?'pending':phase==='result'||done?'result':selected.length?'select':'turn';
   arcTableCenter(center,rank,s.pile.length,mode,pending?.count??(mode==='select'?selected.length:mode==='result'?last?.count??0:0),mode==='result'?last?.revealed:null,pending?arcTableNames[pending.actor]:null);
   const stage=miniNode(board,'div','arc32-below-felt');
-  const status=miniNode(stage,'p','arc-feedback',done?(s.winner===0?'Victoire !':arcTableNames[s.winner]+' remporte la partie.'):phase==='result'?arcTableShortVerdict(last):active===0?'À vous de jouer':'Tour de '+arcTableNames[active]);status.setAttribute('role','status');
+  if(done||phase==='result'){const status=miniNode(stage,'p','arc-feedback',done?(s.winner===0?'Victoire !':arcTableNames[s.winner]+' remporte la partie.'):arcTableShortVerdict(last));status.setAttribute('role','status');}
   const controls=miniNode(stage,'div','arc-actions');
   if(canReact)arenaButton(controls,'✦ Menteur ! ('+s.seals[0]+')',()=>{if(phase==='pending'&&s.pending?.actor!==0&&s.seals[0])finish(0)}).classList.add('arc32-accuse');
   if(phase==='result')arenaButton(controls,'Continuer',next).classList.add('primary');
@@ -421,11 +459,12 @@ function arcMultiOpen(initial){
   selected=selected.filter(id=>g.hand.includes(id));if(!canPlay)selected=[];
   const surface=miniNode(board,'div','arc-board arc32-board');
   const last=g.history.at(-1);
+  if(!done)arcTableTurn(surface,names[active]);
   const center=arcTableFelt(surface,s.seats.map((seat,i)=>({...seat,name:names[i]})),s.me,active,done);
   const mode=p?'pending':selected.length?'select':last?.revealed?'verdict':'turn';
   arcTableCenter(center,rank,g.pile_count,mode,p?.count??(mode==='select'?selected.length:mode==='verdict'?last?.count??0:0),mode==='verdict'?last?.revealed:null,p?names[p.actor]:null);
   const stage=miniNode(surface,'div','arc32-below-felt');
-  const status=miniNode(stage,'p','arc-feedback',done?(g.winner===s.me?'Victoire !':names[g.winner]+' remporte la partie.'):active===s.me?'À vous de jouer':'Tour de '+names[active]);status.setAttribute('role','status');
+  if(done){const status=miniNode(stage,'p','arc-feedback',g.winner===s.me?'Victoire !':names[g.winner]+' remporte la partie.');status.setAttribute('role','status');}
   if(canReact){const actions=miniNode(stage,'div','arc-actions');arenaButton(actions,'✦ Menteur ! ('+s.seats[s.me].seals+')',()=>act('accuse',{move_id:p.move_id})).classList.add('arc32-accuse');}
   if(!p&&last&&last.accuser!==null)miniNode(stage,'p','arc32-last',arcTableShortVerdict(last,names));
   if(done){arenaButton(stage,'Retour aux salons',()=>{stop();try{localStorage.removeItem('arcane_room_resume')}catch(e){}arcMultiMenu()}).classList.add('primary');}
