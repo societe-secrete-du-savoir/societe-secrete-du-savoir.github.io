@@ -194,7 +194,7 @@ function arcTableResolve(s,accuser=null){
  const result={actor:p.actor,rank:p.rank,accuser,lie,loser,amount,archived,count:p.count,revealed:accuser===null?null:p.cards};
  s.history.push(result);if(!s.hands[p.actor].length)s.winner=p.actor;
  
- s.turn=lie?accuser:(p.actor+1)%s.n;s.rank=(p.rank+1)%8;s.pending=null;return result;
+ s.turn=lie?accuser:(p.actor+1)%s.n;s.rank=lie?p.rank:(p.rank+1)%8;s.pending=null;return result;
 }
 function arcTableBotCard(hand,rank,bot,rng=Math.random,otherSeals=null){
  if(otherSeals&&otherSeals.every(x=>x===0))return hand.slice(0,4);
@@ -235,7 +235,7 @@ function arcTableRules(root){
  'À chaque tour, posez une à quatre cartes face cachée et annoncez obligatoirement le même Arcane demandé pour toutes. Après la Lune viennent l’Astre, la Clef, le Voile, le Sablier, la Couronne, le Grimoire et l’Oracle ; puis on recommence.',
  'Vous pouvez poser des cartes différentes de celle annoncée. Une seule carte incorrecte suffit pour démasquer le bluff. Tous les adversaires qui ont un sceau peuvent dire « Menteur ! » dès l’annonce, même si ce n’est pas à eux de jouer. La première accusation clôt les réactions ; sans accusation la fenêtre expire après huit secondes.',
  'Si le joueur ment, il ramasse toute la pile ; l’accusateur conserve son sceau et joue immédiatement le tour suivant. Si le joueur dit vrai, l’accusateur ramasse la pile et perd définitivement un sceau.',
- 'Avec deux erreurs, vous pouvez encore jouer, mais plus accuser. Sans accusation, les cartes restent cachées dans la pile. L’Arcane demandé avance après chaque annonce. Après une accusation injustifiée, le tour passe au joueur suivant dans l’ordre de la table.',
+ 'Avec deux erreurs, vous pouvez encore jouer, mais plus accuser. Sans accusation, les cartes restent cachées dans la pile. Si un mensonge est démasqué, l’accusateur rejoue le même Arcane. Sinon, l’ordre des Arcanes avance. Après une accusation injustifiée, le tour passe au joueur suivant dans l’ordre de la table.',
  'Toute la pile reste en jeu jusqu’à une accusation. L’ultime annonce peut être contestée avant de déclarer la victoire : le premier joueur avec zéro carte à l’issue du verdict gagne, sans limite de tours. Les quatre familles distinguent les exemplaires ; aucun pouvoir spécial en mode classique.'].forEach(t=>miniNode(list,'li','',t));
  miniNode(d,'p','','Entraînement contre les bots : aucun Élo, aucun prestige.');
 }
@@ -255,7 +255,7 @@ function arcTableResultText(h,names=arcTableNames){
  const actor=names[h.actor],claimed=arcTableAnnouncement(actor,h.rank,h.count||1);
  if(h.accuser===null)return claimed+' Personne ne conteste.'+(h.archived?' '+h.archived+' cartes sont mises de côté.':'');
  const acc=names[h.accuser],loser=names[h.loser],revealed=Array.isArray(h.revealed)?h.revealed:[h.revealed];
- return acc+' : « Menteur ! » '+actor+' : '+revealed.map(arcTableLabel).join(', ')+'. '+(h.lie?'Mensonge démasqué, sceau conservé et l’accusateur prend la main.':'Accusation injustifiée, un sceau perdu.')+' '+(loser==='Vous'?'Vous ramassez':loser+' ramasse')+' '+h.amount+' carte'+(h.amount===1?'':'s')+'.';
+ return acc+' : « Menteur ! » '+actor+' : '+revealed.map(arcTableLabel).join(', ')+'. '+(h.lie?'Mensonge démasqué, sceau conservé et l’accusateur prend la main sur le même Arcane.':'Accusation injustifiée, un sceau perdu.')+' '+(loser==='Vous'?'Vous ramassez':loser+' ramasse')+' '+h.amount+' carte'+(h.amount===1?'':'s')+'.';
 }
 function arcTableRevealed(parent,ids){const r=miniNode(parent,'div','arc32-revealed');miniNode(r,'small','','Cartes dévoilées');const row=miniNode(r,'div','arc32-reveal-row');(Array.isArray(ids)?ids:[ids]).forEach(id=>arcTableCard(row,id));}
 function arcTableHand(parent,hand,selected,canPlay,onSelect){
