@@ -338,8 +338,7 @@ function arcTableGame(n){
  function render(){
   if(closed||!root.isConnected)return;const wasOpen=board.querySelector('.arc-history')?.open;board.textContent='';
   const pending=s.pending,done=phase==='finished',rank=pending?.rank??(phase==='result'||done?last?.rank??s.rank:s.rank),active=nextActor(),playRank=nextRank();
-  const canPlay=(phase==='turn'||phase==='pending')&&active===0&&(!pending||s.hands[pending.actor].length>0);
-  const canConfirm=phase==='pending'&&active===0&&s.hands[pending.actor].length===0;
+  const canPlay=(phase==='turn'||phase==='pending')&&active===0;
   const canReact=phase==='pending'&&pending.actor!==0&&s.seals[0]>0;
   const center=arcTableFelt(board,arcTableNames.slice(0,n).map((name,i)=>({name,bot:i!==0,count:s.hands[i].length,seals:s.seals[i]})),0,active,done);
   const mode=pending?'pending':phase==='result'||done?'result':selected.length?'select':'turn';
@@ -348,7 +347,6 @@ function arcTableGame(n){
   const status=miniNode(stage,'p','arc-feedback',done?(s.winner===0?'Victoire !':arcTableNames[s.winner]+' remporte la partie.'):phase==='result'?arcTableShortVerdict(last):active===0?'À vous de jouer':'Tour de '+arcTableNames[active]);status.setAttribute('role','status');
   const controls=miniNode(stage,'div','arc-actions');
   if(canReact)arenaButton(controls,'✦ Menteur ! ('+s.seals[0]+')',()=>{if(phase==='pending'&&s.pending?.actor!==0&&s.seals[0])finish(0)}).classList.add('arc32-accuse');
-  if(canConfirm)arenaButton(controls,'Valider la dernière annonce',()=>{if(phase==='pending'&&nextActor()===0)finish(null)}).classList.add('primary');
   if(phase==='result')arenaButton(controls,'Continuer',next).classList.add('primary');
   if(done){arenaButton(controls,'Rejouer',()=>{closed=true;clearTimeout(timer);arcTableGame(n)}).classList.add('primary')}
   if(canPlay)arcTablePlayControl(stage,playRank,selected,()=>{if(selected.length&&nextActor()===0)play([...selected],0)});
@@ -419,7 +417,7 @@ function arcMultiOpen(initial){
    arenaButton(board,s.host?'Fermer le salon':'Quitter le salon',()=>{if(!s.host||confirm('Fermer la salle d’attente ?'))act('leave')});
    return;
   }
-  const g=s.game,done=g.winner!==null,p=g.pending,rank=p?.rank??g.rank,active=p?(p.actor+1)%s.seats.length:g.turn,playRank=p?(p.rank+1)%8:g.rank,canPlay=!done&&active===s.me&&(!p||s.seats[p.actor].count>0),canConfirm=!done&&!!p&&active===s.me&&s.seats[p.actor].count===0,canReact=!done&&p&&p.waiting.includes(s.me)&&s.seats[s.me].seals>0;
+  const g=s.game,done=g.winner!==null,p=g.pending,rank=p?.rank??g.rank,active=p?(p.actor+1)%s.seats.length:g.turn,playRank=p?(p.rank+1)%8:g.rank,canPlay=!done&&active===s.me,canReact=!done&&p&&p.waiting.includes(s.me)&&s.seats[s.me].seals>0;
   selected=selected.filter(id=>g.hand.includes(id));if(!canPlay)selected=[];
   const surface=miniNode(board,'div','arc-board arc32-board');
   const last=g.history.at(-1);
@@ -428,7 +426,7 @@ function arcMultiOpen(initial){
   arcTableCenter(center,rank,g.pile_count,mode,p?.count??(mode==='select'?selected.length:mode==='verdict'?last?.count??0:0),mode==='verdict'?last?.revealed:null,p?names[p.actor]:null);
   const stage=miniNode(surface,'div','arc32-below-felt');
   const status=miniNode(stage,'p','arc-feedback',done?(g.winner===s.me?'Victoire !':names[g.winner]+' remporte la partie.'):active===s.me?'À vous de jouer':'Tour de '+names[active]);status.setAttribute('role','status');
-  if(canReact||canConfirm){const actions=miniNode(stage,'div','arc-actions');if(canReact)arenaButton(actions,'✦ Menteur ! ('+s.seats[s.me].seals+')',()=>act('accuse',{move_id:p.move_id})).classList.add('arc32-accuse');if(canConfirm)arenaButton(actions,'Valider la dernière annonce',()=>act('confirm',{move_id:p.move_id})).classList.add('primary');}
+  if(canReact){const actions=miniNode(stage,'div','arc-actions');arenaButton(actions,'✦ Menteur ! ('+s.seats[s.me].seals+')',()=>act('accuse',{move_id:p.move_id})).classList.add('arc32-accuse');}
   if(!p&&last&&last.accuser!==null)miniNode(stage,'p','arc32-last',arcTableShortVerdict(last,names));
   if(done){arenaButton(stage,'Retour aux salons',()=>{stop();try{localStorage.removeItem('arcane_room_resume')}catch(e){}arcMultiMenu()}).classList.add('primary');}
   if(canPlay)arcTablePlayControl(stage,playRank,selected,()=>{if(selected.length)act('play',{cards:[...selected],move_id:p?.move_id})});
