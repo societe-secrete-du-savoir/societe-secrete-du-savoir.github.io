@@ -234,7 +234,7 @@ function arcTableRules(root){
  const d=miniNode(root,'details','arc-rules');miniNode(d,'summary','','Règles des Arcanes · 32 cartes');
  const list=miniNode(d,'ol','arc-rules-steps');
  ['Le premier à vider sa main gagne. À trois, deux cartes cachées commencent dans la pile : chacun reçoit dix cartes.',
- 'À chaque tour, posez une à quatre cartes face cachée et annoncez obligatoirement le même Arcane demandé pour toutes. L’ordre est numéroté de 1 à 8 : Lune, Astre, Clef, Voile, Sablier, Couronne, Grimoire, Oracle ; puis on revient à 1. Vous avez 20 secondes pour jouer, sinon l’IA pose des cartes à votre place pour ce tour.',
+ 'À chaque tour, posez une à quatre cartes face cachée et annoncez obligatoirement le même Arcane demandé pour toutes. L’ordre est numéroté de 1 à 8 : Lune, Astre, Clef, Voile, Sablier, Couronne, Grimoire, Oracle ; puis on revient à 1. Vous avez 60 secondes pour jouer, sinon l’IA pose des cartes à votre place pour ce tour.',
  'Vous pouvez poser des cartes différentes de celle annoncée. Une seule carte incorrecte suffit pour démasquer le bluff. Tous les adversaires qui ont un sceau peuvent dire « Menteur ! » dès l’annonce, même si ce n’est pas à eux de jouer. Le premier à accuser déclenche le verdict. Sinon, l’annonce reste contestable jusqu’au moment où le joueur suivant pose ses cartes.',
  'Si le joueur ment, il ramasse toute la pile ; l’accusateur conserve son sceau et joue immédiatement le tour suivant. Si le joueur dit vrai, l’accusateur ramasse la pile et perd définitivement un sceau.',
  'Avec deux erreurs, vous pouvez encore jouer, mais plus accuser. Sans accusation, les cartes restent cachées dans la pile. Si un mensonge est démasqué, l’accusateur rejoue le même Arcane. Sinon, l’ordre des Arcanes avance. Après une accusation injustifiée, le tour passe au joueur suivant dans l’ordre de la table.',
@@ -329,8 +329,8 @@ function arcTableRefreshClock(root,deadline){
  const timer=root.querySelector('.arc32-turn-clock');if(!timer)return;
  const left=Number.isFinite(deadline)&&deadline>0?Math.max(0,deadline-Date.now()):null;
  const seconds=left===null?null:Math.ceil(left/1000);timer.querySelector('strong').textContent=seconds===null?'—':seconds+' s';
- timer.classList.toggle('urgent',seconds!==null&&seconds<=5);
- timer.style.setProperty('--arc32-time',left===null?'0%':Math.min(100,left/200)+'%');
+ timer.classList.toggle('urgent',seconds!==null&&seconds<=10);
+ timer.style.setProperty('--arc32-time',left===null?'0%':Math.min(100,left/600)+'%');
 }
 function arcTableTurn(parent,name,upcoming=false,deadline=0,own=name==='Vous'){
  const bar=miniNode(parent,'div','arc32-turn-banner'+(own?' is-yours':''));
@@ -417,7 +417,7 @@ function arcTableGame(n){
  function nextActor(){return s.pending?(s.pending.actor+1)%n:s.turn}
  function nextRank(){return s.pending?(s.pending.rank+1)%8:s.rank}
  function stopClock(){clearTimeout(idleTimer);deadline=0;}
- function startClock(){stopClock();deadline=Date.now()+20000;if(nextActor()===0)idleTimer=setTimeout(()=>{if(closed||!root.isConnected||!['turn','pending'].includes(phase)||nextActor()!==0)return;if(s.pending&&!s.hands[s.pending.actor].length){finish(null);return;}play(arcTableBotCard(s.hands[0],nextRank(),1,Math.random,s.seals.slice(1)),0,true)},20000);}
+ function startClock(){stopClock();deadline=Date.now()+60000;if(nextActor()===0)idleTimer=setTimeout(()=>{if(closed||!root.isConnected||!['turn','pending'].includes(phase)||nextActor()!==0)return;if(s.pending&&!s.hands[s.pending.actor].length){finish(null);return;}play(arcTableBotCard(s.hands[0],nextRank(),1,Math.random,s.seals.slice(1)),0,true)},60000);}
  function close(){closed=true;clearTimeout(timer);stopClock();clearInterval(clockTimer);}
  function finish(accuser){
   if(phase!=='pending'||!s.pending)return;clearTimeout(timer);stopClock();last=arcTableResolve(s,accuser);verdictCue=accuser===null?null:last;selected=[];notice=arcTableResultText(last);phase=s.winner===null?'result':'finished';render();
