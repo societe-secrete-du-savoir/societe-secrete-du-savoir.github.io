@@ -172,11 +172,11 @@ const arcTableRanks=[
 const arcTableShort=['Lune','Astre','Clef','Voile','Sablier','Couronne','Grimoire','Oracle'];
 const arcTableRankName=i=>(i+1)+' · '+arcTableRanks[i][0];
 const arcTableSuits=[['Or','✦'],['Argent','◇'],['Encre','♠'],['Cire','◆']];
-const arcTableNames=['Vous','L’Oracle','Le Renard','La Sibylle'];
+const arcTableNames=['Vous','L’Oracle','Le Renard','La Sibylle','Le Scribe','Le Veilleur','L’Alchimiste','Le Corbeau'];
 const arcTableRank=id=>Math.floor(id/4);
 const arcTableLabel=id=>arcTableRankName(arcTableRank(id))+' · '+arcTableSuits[id%4][0];
 function arcTableNew(n,rng=Math.random){
- if(![2,3,4].includes(n))throw Error('Table invalide');
+ if(![2,3,4,5,6,7,8].includes(n))throw Error('Table invalide');
  const deck=Array.from({length:32},(_,i)=>i);
  for(let i=31;i>0;i--){const j=Math.floor(rng()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  const count=Math.floor(32/n),hands=Array.from({length:n},()=>deck.splice(0,count).sort((a,b)=>a-b));
@@ -248,7 +248,7 @@ function arcaneMenu(){
  arenaButton(root,'Jouer avec des amis',arcMultiMenu).classList.add('primary');
  miniNode(root,'h3','','Entraînement contre les bots');
  const actions=miniNode(root,'div','arc-actions arc32-menu');
- [[4,'4 joueurs · 3 bots'],[3,'3 joueurs · 2 bots'],[2,'Duel · 1 bot']].forEach(([n,label])=>{const b=arenaButton(actions,label,()=>arcTableGame(n));if(n===4)b.classList.add('primary')});
+ [[8,'8 joueurs · 7 bots'],[7,'7 joueurs · 6 bots'],[6,'6 joueurs · 5 bots'],[5,'5 joueurs · 4 bots'],[4,'4 joueurs · 3 bots'],[3,'3 joueurs · 2 bots'],[2,'Duel · 1 bot']].forEach(([n,label])=>{const b=arenaButton(actions,label,()=>arcTableGame(n));if(n===4)b.classList.add('primary')});
  miniNode(root,'p','arc-muted','L’Oracle est prudent, le Renard bluffe davantage, la Sibylle observe. Les bots ne voient pas votre main.');
  arcTableRules(root);arenaButton(root,'Variante avancée · sept cartes',arcaneAdvancedMenu);arenaButton(root,'Retour aux mini-jeux',miniGames);
 }
@@ -347,15 +347,15 @@ function arcTableActivity(parent,history,pending,names){
 }
 /* Relative seats keep your own hand at the bottom on every screen. */
 function arcTableFelt(parent,seats,me,active,done){
- const table=miniNode(parent,'div','arc32-felt arc32-felt-'+seats.length);const n=seats.length;
+ const table=miniNode(parent,'div','arc32-felt arc32-felt-'+seats.length);const n=seats.length;if(n>4){table.style.display='grid';table.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';table.style.gridTemplateRows='repeat(3,minmax(95px,auto))';table.style.gap='6px';table.style.height='auto';table.style.minHeight='350px';}
  seats.forEach((seat,i)=>{
   const offset=(i-me+n)%n,position=offset===0?'south':n===2?'north':n===3?(offset===1?'west':'east'):['south','west','north','east'][offset];
-  const el=miniNode(table,'div','arc32-chair arc32-'+position+(!done&&i===active?' active':''));el.setAttribute('aria-label',seat.name+' · '+seat.count+' cartes');el.dataset.arcSeat=String(i);
+  const el=miniNode(table,'div','arc32-chair arc32-'+position+(!done&&i===active?' active':''));el.setAttribute('aria-label',seat.name+' · '+seat.count+' cartes');el.dataset.arcSeat=String(i);if(n>4){const pos=[[3,2],[3,1],[2,1],[1,1],[1,2],[1,3],[2,3],[3,3]][Math.round(offset*8/n)%8];Object.assign(el.style,{position:'relative',inset:'auto',transform:'none',gridRow:String(pos[0]),gridColumn:String(pos[1]),width:'auto',minWidth:'0',maxWidth:'100%'});}
   if(i!==me&&seat.count>0){const fan=miniNode(el,'div','arc32-hidden-fan');for(let j=0;j<Math.min(3,seat.count);j++)arcaneBack(fan);}
   const name=miniNode(el,'strong','arc32-chair-name',seat.name);name.title=seat.name;if(!done&&i===active){el.setAttribute('aria-current','true');miniNode(el,'span','arc32-chair-turn',i===me?'À vous':'Joue');}else if(i===me)miniNode(el,'span','arc32-chair-self','Vous');miniNode(el,'span','arc32-chair-count',seat.count+' carte'+(seat.count===1?'':'s'));
   const tokens=miniNode(el,'span','arc-seal-count',('✦ '.repeat(seat.seals)+'◇ '.repeat(2-seat.seals)).trim());tokens.setAttribute('aria-label',seat.seals+' sceaux disponibles');
  });
- return miniNode(table,'div','arc32-felt-center');
+ const center=miniNode(table,'div','arc32-felt-center');if(n>4)Object.assign(center.style,{position:'relative',inset:'auto',transform:'none',gridRow:'2',gridColumn:'2',width:'auto',minWidth:'0'});return center;
 }
 function arcTableCenter(stage,rank,pile,mode,count,revealed=null,announcer=null){
  if(mode==='pending'&&announcer)miniNode(stage,'small','arc32-center-label',announcer==='Vous'?'Votre annonce':announcer+' annonce');
@@ -478,10 +478,10 @@ function arcMultiBotSelect(parent,current,max,onChange){
 }
 function arcMultiMenu(){
  const root=miniLayout('Les Arcanes · Multijoueur');if(!arcaneGuard(root))return;root.classList.add('arc-root');
- miniNode(root,'p','arc-intro','Créez une table privée et invitez vos amis. Vous pouvez compléter les places libres par des bots, jusqu’à quatre joueurs au total.');
+ miniNode(root,'p','arc-intro','Créez une table privée et invitez vos amis. Vous pouvez compléter les places libres par des bots, jusqu’à huit joueurs au total.');
  const error=miniNode(root,'p','arc-feedback');error.setAttribute('role','status');let busy=false;
  async function enter(action,code,bots){if(busy)return;arcSoundUnlock();busy=true;error.textContent='Connexion au salon…';try{const data=await arcMultiCall(action,code,bots);if(root.isConnected)arcMultiOpen(data)}catch(e){if(root.isConnected)error.textContent=e.message||String(e)}finally{busy=false}}
- const create=miniNode(root,'div','arc32-lobby-box');miniNode(create,'h3','','Créer un salon');const sel=arcMultiBotSelect(create,2,3);
+ const create=miniNode(root,'div','arc32-lobby-box');miniNode(create,'h3','','Créer un salon');const sel=arcMultiBotSelect(create,2,7);
  arenaButton(create,'Créer et inviter',()=>enter('create',null,Number(sel.value))).classList.add('primary');
  const join=miniNode(root,'div','arc32-lobby-box');miniNode(join,'h3','','Rejoindre / reprendre');const label=miniNode(join,'label','','Code du salon');const input=miniNode(label,'input','');input.maxLength=8;input.autocapitalize='characters';input.autocomplete='off';input.placeholder='Ex. ABC123DE';
  try{input.value=localStorage.getItem('arcane_room_resume')||''}catch(e){}
@@ -526,10 +526,10 @@ function arcMultiOpen(initial){
    miniNode(board,'h3','','Salle d’attente');
    const code=miniNode(board,'p','arc32-code','Code : '+s.code);
    arenaButton(board,'Copier le code',async()=>{try{await navigator.clipboard.writeText(s.code);error.textContent='Code copié.'}catch(e){error.textContent='Copiez le code affiché.'}});
-   miniNode(board,'p','',s.human_count+' membre'+(s.human_count===1?'':'s')+' · '+s.bots+' bot'+(s.bots===1?'':'s')+' · '+(4-s.seats.length)+' place(s) libre(s)');
+   miniNode(board,'p','',s.human_count+' membre'+(s.human_count===1?'':'s')+' · '+s.bots+' bot'+(s.bots===1?'':'s')+' · '+(8-s.seats.length)+' place(s) libre(s)');
    const seats=miniNode(board,'div','arc32-seats');
    s.seats.forEach((p,i)=>{const box=miniNode(seats,'div','arc32-seat');miniNode(box,'strong','',names[i]+(i===s.me?' (vous)':''));miniNode(box,'span','',p.bot?'Bot':i===0?'Hôte':'Membre')});
-   if(s.host){arcMultiBotSelect(board,s.bots,4-s.human_count,bots=>act('configure',{bots}));const b=arenaButton(board,'Lancer la partie',()=>act('start'));b.classList.add('primary');b.disabled=s.seats.length<2;miniNode(board,'p','arc-muted','Ajustez les bots lorsque vos amis rejoignent. Le salon peut accueillir de deux à quatre participants.');}
+   if(s.host){arcMultiBotSelect(board,s.bots,8-s.human_count,bots=>act('configure',{bots}));const b=arenaButton(board,'Lancer la partie',()=>act('start'));b.classList.add('primary');b.disabled=s.seats.length<2;miniNode(board,'p','arc-muted','Ajustez les bots lorsque vos amis rejoignent. Le salon peut accueillir de deux à huit participants.');}
    else miniNode(board,'p','','En attente de l’hôte…');
    arenaButton(board,s.host?'Fermer le salon':'Quitter le salon',()=>{if(!s.host||confirm('Fermer la salle d’attente ?'))act('leave')});
    return;
