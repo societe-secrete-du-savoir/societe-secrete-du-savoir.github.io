@@ -18,6 +18,12 @@ async function miniGames(){
  arenaButton(game,'Défier un membre',miniMemberGames);
  arenaButton(game,'Jouer contre le bot',miniBot);
  miniNode(game,'small','','Entraînement contre le bot : aucun Élo, aucun prestige.');
+ if(typeof arcaneMenu==='function'){
+ const arc=miniNode(root,'article','mini-feature arc-feature');
+ miniNode(arc,'h3','','Les Arcanes du Cercle');miniNode(arc,'p','','Sept cartes, sept manches : devinez les intentions de l’adversaire et révélez vos choix simultanément.');
+ const preview=miniNode(arc,'div','arc-showcase');[0,3,5].forEach(i=>arcaneCard(preview,i));
+ arenaButton(arc,'Découvrir les Arcanes',arcaneMenu).classList.add('primary');
+ }
  miniRulesBox(root);
 }
 async function miniMemberGames(){
