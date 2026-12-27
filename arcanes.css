@@ -72,3 +72,40 @@
 .arc-board{background:radial-gradient(ellipse at 50% 34%,#455847 0%,#2c4033 38%,#1e2d25 80%);box-shadow:inset 0 0 0 4px #b7975e25,inset 0 0 0 6px #101c16a0,0 6px 14px #0003}
 .arc-showcase .arc-card{box-shadow:0 5px 10px #0003}
 @media(max-width:620px){.arc-card .arc-card-name{font-size:clamp(9px,2.6vw,12px);padding:1px 0}.arc-card.is-selected::after{width:18px;height:18px;font-size:12px;top:4px;right:4px}}
+
+/* Affinités imprimées : preserve the artwork above an actual legible text panel. */
+.arc-card{aspect-ratio:2/3.8!important;padding:0!important;justify-content:flex-end}
+.arc-card::before{inset:0 0 21%}
+.arc-card .arc-card-name{position:absolute;bottom:21.5%;left:5%;width:90%;z-index:2;background:#ecdcc1;color:#352d24!important;font-size:clamp(10px,1.8vw,15px);padding:3px 1px;border-top:0;border-bottom:1px solid #78654a88;}
+.arc-card-dom{position:absolute;inset:auto 0 0;min-height:21%;padding:3px 3px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;background:#d7c5a5;color:#2d392c!important;z-index:3;line-height:1.04;font-family:Georgia,serif;text-shadow:none}
+.arc-dom-label{font-size:clamp(8px,1.1vw,10px);font-weight:bold;text-transform:uppercase;letter-spacing:.07em;color:#364a37}
+.arc-dom-names{font-size:clamp(9px,1.3vw,12px);font-weight:bold;max-width:100%;text-align:center;overflow-wrap:normal;line-height:1.12}
+.arc-card.arc-back::before{inset:5% 6% 20%;background-size:400% 200%}
+.arc-card.arc-back .arc-card-name{bottom:5%;left:6%;width:88%;padding:6px 0;border:1px solid #b4976277}
+.arc-card.is-selected::after{z-index:5}
+.arc-card.arc-unavailable{opacity:.42;filter:grayscale(.4);box-shadow:none}
+.arc-used{aspect-ratio:2/3.8}
+.arc-phase{text-align:center;margin:8px 0;font-family:"IM Fell English",Georgia,serif;font-size:1.35rem}
+.arc-offer-title{display:block;text-align:center;margin:12px auto 6px}
+.arc-offer-row,.arc-presage-placeholder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px auto;max-width:260px;justify-content:center}
+.arc-offer-row:has(.arc-card:only-child){grid-template-columns:minmax(0,120px)}
+.arc-presage-placeholder{max-width:144px;gap:8px}
+.arc-presage-placeholder .arc-back .arc-card-name{font-size:10px}
+.arc-matchups{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0 12px}
+.arc-match{display:inline-block;font-size:12px;font-weight:bold;padding:5px 8px;border:1px solid #ac9062;border-radius:4px;line-height:1.2}
+.arc-match.win{background:#e2eddd;color:#21432c;border-color:#78906c}
+.arc-match.loss{background:#f4dfdb;color:#792d2d;border-color:#b17d77}
+.arc-match.tie{background:#eee3cf;color:#5d4d33;border-color:#a88f62}
+.arc-seal-count{color:#e6c88c!important;font-size:1.05rem;letter-spacing:4px;line-height:1.3}
+.arc-seal-button[aria-pressed="true"]{background:#d7b87e!important;color:#302315!important;border-color:#e0c58d!important}
+.arc-board .arc-feedback{min-height:0;margin:8px 0 12px}
+.arc-actions{align-items:center}
+@media(max-width:620px){
+ .arc-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .arc-tutorial-hand{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .arc-card .arc-card-name{font-size:clamp(10px,3vw,14px)}
+ .arc-dom-label{font-size:9px}.arc-dom-names{font-size:10px}
+ .arc-offer-row{max-width:200px;gap:10px}
+ .arc-tabletop{max-width:220px}
+}
+@media(max-width:350px){.arc-hand{grid-template-columns:repeat(2,minmax(0,1fr))}.arc-tutorial-hand{grid-template-columns:repeat(3,minmax(0,1fr))}}
