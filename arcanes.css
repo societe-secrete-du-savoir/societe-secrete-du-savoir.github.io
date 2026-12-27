@@ -353,3 +353,72 @@
 .arc32-illustrated-hand,.arc32-illustrated-hand.arc32-hand-medium,.arc32-illustrated-hand.arc32-hand-dense{grid-template-columns:repeat(var(--hand-desktop-count,8),minmax(0,100px));justify-content:center}
 .arc32-felt-center .arc32-reveal-row .arc32-card{width:auto;min-width:0;flex:0 1 62px}
 @media(max-width:620px){.arc32-illustrated-hand,.arc32-illustrated-hand.arc32-hand-medium,.arc32-illustrated-hand.arc32-hand-dense{grid-template-columns:repeat(var(--hand-mobile-count,4),minmax(0,88px));justify-content:center}}
+
+/* Large, quiet play surface. Only the active announcement, pile and actions compete for attention. */
+.mini-root.arc-root:has(.arc32-board){width:100%;max-width:1100px;margin:0 auto}
+main:has(#view .arc32-board){max-width:1220px;padding-inline:clamp(6px,1.4vw,16px)}
+#view:has(.arc32-board){padding-inline:clamp(5px,1.2vw,14px)}
+#view:has(.arc32-board)>h2{font-size:clamp(21px,3vw,30px);margin-bottom:10px}
+#view:has(.arc32-board)>small{display:none}
+.arc32-board{padding:10px!important;max-width:1100px;margin:auto;border-radius:10px}
+.arc32-felt{max-width:1040px;width:100%;margin:0 auto 8px;grid-template-columns:minmax(0,1fr) minmax(0,2.8fr) minmax(0,1fr);grid-template-rows:auto minmax(252px,auto) auto;gap:8px;padding:13px 10px;border-radius:35%/18%;border-width:5px}
+.arc32-felt-2{grid-template-areas:". north ." "center center center" ". south ."}
+.arc32-felt-3{grid-template-rows:0 minmax(252px,auto) auto}
+.arc32-chair{padding:7px 4px;gap:3px}
+.arc32-chair-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:clamp(11px,1.75vw,16px)}
+.arc32-chair.active{border-color:#f0d195;box-shadow:0 0 0 2px #d7b87e77}
+.arc32-hidden-fan .arc-card.arc-back{width:28px;min-width:28px;height:38px}
+.arc32-hidden-fan .arc-card.arc-back+.arc-back{margin-left:-14px!important}
+.arc32-felt-center{gap:7px;min-width:0}
+.arc32-center-label{font-size:clamp(11px,1.4vw,13px);letter-spacing:0;font-weight:normal}
+.arc32-center-rank{font-size:clamp(23px,3.8vw,33px);line-height:1.04;margin:0 0 4px!important}
+.arc32-pile-meter{gap:12px;margin:3px auto 6px}
+.arc32-pile-art,.arc32-pile-art .arc-card.arc-back,.arc32-pile-art .arc32-empty{width:62px;height:80px}
+.arc32-pile-number strong{font-size:clamp(32px,5vw,44px)}
+.arc32-pile-number span{font-size:12px}
+.arc32-played-row{min-height:74px;padding:2px 6px}
+.arc32-played-row .arc-card.arc-back{width:53px;height:73px}
+.arc32-played-row .arc-card.arc-back+.arc-back{margin-left:-9px!important}
+.arc32-play-slot{min-height:74px}
+.arc32-below-felt{padding:0 2px 3px}
+.arc32-below-felt .arc-feedback{font-size:1.08rem;line-height:1.3;margin:7px 0}
+.arc32-below-felt .arc-actions{margin:5px 0}
+.arc32-below-felt .arc32-last{font-size:.92rem;margin:5px 0;opacity:1}
+.arc32-play-control{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:410px;margin:8px auto 2px;padding:6px 8px;background:#172b20b3;border:1px solid #aa926466;border-radius:6px}
+.arc32-play-prompt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;gap:2px;min-width:0;text-align:left}
+.arc32-play-prompt small{color:#d9c39b!important;font-size:11px;letter-spacing:0}
+.arc32-play-prompt strong{color:#f4dfb1;font-family:"IM Fell English",Georgia,serif;font-size:clamp(16px,2.6vw,22px);line-height:1.15}
+.arc32-play-control button{min-height:44px;margin:0!important;padding:7px 12px!important;font-size:clamp(13px,2vw,16px);max-width:60%;white-space:normal;line-height:1.18}
+.arc32-below-felt .arc32-accuse{min-width:150px;min-height:46px;font-size:16px;font-weight:bold}
+.arc32-board .arc-hand-title{font-size:15px;margin:8px 0 4px;text-align:left}
+.arc32-illustrated-hand,.arc32-illustrated-hand.arc32-hand-medium,.arc32-illustrated-hand.arc32-hand-dense{grid-template-columns:repeat(var(--hand-desktop-count,8),minmax(0,120px));gap:7px;margin:8px 0 9px}
+.arc32-illustrated-hand .arc32-card .arc32-family{display:none!important}
+.arc32-illustrated-hand .arc32-corner{padding:2px 4px;font-size:12px;background:#f3e5c7e8;border-color:#75603c;color:#352d24}
+.arc32-illustrated-hand .arc-card-name{font-size:clamp(12px,1.7vw,15px)!important;min-height:1.5em;padding:3px 2px!important}
+.arc32-illustrated-hand .arc-card-art{aspect-ratio:2/2.5}
+.arc32-illustrated-hand.arc32-hand-dense .arc-card-art{aspect-ratio:2/2.15}
+.arc32-illustrated-hand.arc32-hand-dense .arc-card-name{font-size:11px!important;min-height:1.45em}
+.arc32-board .arc-history{margin:8px 0 0;border-top:1px solid #bca16f55;padding-top:6px}
+.arc32-board .arc-history summary{font-size:.78rem;color:#d9c39b!important}
+@media(max-width:620px){
+ main:has(#view .arc32-board){padding-inline:5px}
+ #view:has(.arc32-board){padding-inline:3px}
+ #view:has(.arc32-board)>h2{font-size:21px;margin:3px 0 8px}
+ .arc32-board{padding:5px!important;border-radius:7px}
+ .arc32-felt{gap:5px;padding:9px 5px;border-width:4px;border-radius:27%/16%;grid-template-columns:minmax(0,.9fr) minmax(0,2.75fr) minmax(0,.9fr);grid-template-rows:auto minmax(208px,auto) auto;margin:0 0 5px}
+ .arc32-felt-3{grid-template-rows:0 minmax(208px,auto) auto}
+ .arc32-chair{gap:2px;padding:4px 2px}.arc32-chair-name{font-size:11px}
+ .arc32-hidden-fan .arc-card.arc-back{width:22px;min-width:22px;height:30px}
+ .arc32-hidden-fan .arc-card.arc-back+.arc-back{margin-left:-12px!important}
+ .arc32-center-rank{font-size:23px}
+ .arc32-pile-art,.arc32-pile-art .arc-card.arc-back,.arc32-pile-art .arc32-empty{width:52px;height:70px}
+ .arc32-played-row{min-height:59px}
+ .arc32-played-row .arc-card.arc-back{width:42px;height:58px}.arc32-played-row .arc-card.arc-back+.arc-back{margin-left:-9px!important}
+ .arc32-play-slot{min-height:59px}
+ .arc32-below-felt .arc-feedback{font-size:16px;margin:6px 0}
+ .arc32-illustrated-hand,.arc32-illustrated-hand.arc32-hand-medium,.arc32-illustrated-hand.arc32-hand-dense{grid-template-columns:repeat(var(--hand-mobile-count,4),minmax(0,100px));gap:5px;margin:7px 0}
+ .arc32-illustrated-hand .arc-card-name{font-size:12px!important;min-height:1.4em}
+ .arc32-illustrated-hand.arc32-hand-medium .arc-card-name,.arc32-illustrated-hand.arc32-hand-dense .arc-card-name{font-size:10px!important;min-height:1.2em}
+ .arc32-illustrated-hand.arc32-hand-dense{gap:3px}
+ .arc32-illustrated-hand.arc32-hand-dense .arc32-corner{font-size:9px;padding:1px 2px}
+}
