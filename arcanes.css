@@ -272,3 +272,84 @@
 .arc32-hand-grid.compact .arc32-hand-rank{font-size:12px}
 .arc32-countdown{display:block;color:#ecd29b!important;font-weight:bold;margin:4px 0}
 @media(max-width:620px){.arc32-hand-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.arc32-hand-card{min-height:56px}.arc32-hand-name{font-size:11px}.arc32-hand-grid.compact .arc32-hand-name{font-size:10px}.arc32-hand-family{font-size:9px}.arc32-hand-grid.compact .arc32-hand-card{min-height:44px}}
+
+/* Table ronde des Arcanes — physical cards, relative seats and a visible discard. */
+.arc32-felt{display:grid;grid-template-areas:". north ." "west center east" ". south .";grid-template-columns:minmax(0,1fr) minmax(0,2.35fr) minmax(0,1fr);grid-template-rows:auto minmax(190px,auto) auto;align-items:center;gap:7px;isolation:isolate;position:relative;padding:14px 12px;margin:6px auto 10px;width:100%;max-width:760px;box-sizing:border-box;border:5px solid #6e5038;border-radius:38%/20%;background:radial-gradient(ellipse at 50% 43%,#4a6248 0%,#314738 52%,#21352b 100%);box-shadow:inset 0 0 0 2px #c5a36d99,inset 0 0 0 7px #17291d88,0 6px 12px #0005}
+.arc32-north{grid-area:north}.arc32-west{grid-area:west}.arc32-east{grid-area:east}.arc32-south{grid-area:south}
+.arc32-chair{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;min-width:0;padding:6px 4px;color:#eddfbc;background:#172b20c2;border:1px solid #aa926477;border-radius:7px;box-shadow:0 2px 6px #0003;overflow-wrap:anywhere;line-height:1.15}
+.arc32-chair.active{background:#364d37;border:1px solid #f1d395;box-shadow:0 0 0 2px #d7b87e44}
+.arc32-chair-name{font-family:"IM Fell English",Georgia,serif;font-size:clamp(11px,1.8vw,15px);color:#f3dfb2}
+.arc32-chair-count{font-size:clamp(9px,1.3vw,12px);color:#eee0be}
+.arc32-chair .arc-seal-count{font-size:12px;letter-spacing:1px}
+.arc32-hidden-fan{display:flex;justify-content:center;align-items:flex-end;min-height:26px;margin:0 auto 2px}
+.arc32-hidden-fan .arc-card.arc-back{width:24px;min-width:24px;height:34px;aspect-ratio:auto!important;border-radius:3px!important;box-shadow:0 1px 3px #0006}
+.arc32-hidden-fan .arc-card.arc-back+.arc-back{margin-left:-13px!important}
+.arc32-hidden-fan .arc-card-name{display:none!important}
+.arc32-hidden-fan .arc-card.arc-back::before{inset:5%}
+.arc32-felt-center{grid-area:center;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-width:0;gap:4px;padding:4px 0;color:#e8d8ba}
+.arc32-center-label{font-size:10px;letter-spacing:.04em;color:#d9c39b!important;line-height:1.15}
+.arc32-center-rank{color:#f6e2b9!important;font-family:"IM Fell English",Georgia,serif;font-size:clamp(17px,3vw,25px);line-height:1.12;margin:0 0 5px!important;overflow-wrap:normal}
+.arc32-pile-meter{display:flex;justify-content:center;align-items:center;gap:9px;margin:3px auto 5px;max-width:100%}
+.arc32-pile-art{position:relative;width:49px;flex-shrink:0;height:65px}
+.arc32-pile-art.stacked::before,.arc32-pile-art.stacked::after{content:"";position:absolute;inset:0;border:1px solid #aa9165;border-radius:4px;background:#203c2e;transform:rotate(-8deg) translate(-3px,1px)}
+.arc32-pile-art.stacked::after{transform:rotate(6deg) translate(3px,1px)}
+.arc32-pile-art .arc-card.arc-back,.arc32-pile-art .arc32-empty{position:relative;z-index:2;width:49px;height:65px;aspect-ratio:auto!important;border-radius:4px!important}
+.arc32-pile-art .arc-card-name,.arc32-played-row .arc-card-name{font-size:7px!important;padding:1px 0!important}
+.arc32-pile-number{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;min-width:0}
+.arc32-pile-number strong{font:normal clamp(27px,4vw,36px) "IM Fell English",Georgia,serif;color:#f4d69b}
+.arc32-pile-number span{font-size:11px;color:#eddbb6}
+.arc32-played-group{width:100%;text-align:center;min-width:0}
+.arc32-played-group>small{font-size:10px;color:#e5cda2!important}
+.arc32-played-row{display:flex;justify-content:center;align-items:center;padding:3px 4px;min-height:49px}
+.arc32-played-row .arc-card.arc-back{width:39px;min-width:0;height:54px;aspect-ratio:auto!important;border-radius:3px!important;box-shadow:0 3px 5px #0005}
+.arc32-played-row .arc-card.arc-back+.arc-back{margin-left:-7px!important}
+.arc32-played-row .arc-back:nth-child(odd){transform:rotate(-3deg)}.arc32-played-row .arc-back:nth-child(even){transform:rotate(3deg)}
+.arc32-played-group.is-preview .arc32-played-row .arc-back{opacity:.64;outline:1px dashed #e2c283}
+.arc32-play-slot{display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;max-width:126px;min-height:52px;border:1px dashed #bda37277;border-radius:6px;color:#bda372;margin:3px 0}
+.arc32-play-slot small{font-size:9px;color:#d2be98!important}
+.arc32-felt-center .arc32-revealed{width:100%;max-width:240px;margin:3px 0}
+.arc32-felt-center .arc32-reveal-row{gap:3px;align-items:stretch}
+.arc32-felt-center .arc32-reveal-row .arc32-card{width:23%;flex:0 1 60px}
+.arc32-felt-center .arc32-reveal-row .arc-card-name{font-size:clamp(8px,1.6vw,11px)!important;min-height:0;padding:1px!important}
+.arc32-felt-center .arc32-reveal-row .arc32-family{font-size:8px;padding:2px 0}
+.arc32-felt-center .arc32-reveal-row .arc32-corner{font-size:8px;padding:1px 2px}
+.arc32-below-felt{text-align:center;padding:1px 0 5px;min-width:0}
+.arc32-below-felt .arc-feedback{font-size:1.01rem;min-height:0;margin:6px 0}
+.arc32-below-felt .arc-actions{margin:8px 0}
+.arc32-below-felt .arc-actions:empty{display:none}
+.arc32-below-felt .arc32-last{border-top:0;font-size:.81rem;opacity:.91}
+.arc32-illustrated-hand{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:stretch;gap:5px;width:100%;margin:12px 0 10px;box-sizing:border-box;isolation:isolate}
+.arc32-illustrated-hand .arc32-card{min-width:0;box-shadow:0 4px 7px #0006;transition:transform .18s ease,box-shadow .18s ease;outline-offset:1px}
+.arc32-illustrated-hand .arc-card-art{aspect-ratio:2/2.5}
+.arc32-illustrated-hand .arc-card-name{font-size:clamp(10px,1.7vw,15px)!important;min-height:1.8em;padding:3px 1px!important;overflow-wrap:anywhere!important}
+.arc32-illustrated-hand .arc32-family{font-size:clamp(9px,1.3vw,12px);padding:4px 1px;line-height:1.1}
+.arc32-illustrated-hand .arc-card.is-selected{transform:translateY(-7px);outline:2px solid #f6d48f!important;z-index:2}
+.arc32-illustrated-hand .arc32-corner{font-size:10px;top:3px;right:3px;padding:2px}
+.arc32-illustrated-hand.arc32-hand-medium{grid-template-columns:repeat(8,minmax(0,1fr))}
+.arc32-illustrated-hand.arc32-hand-dense{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.arc32-illustrated-hand.arc32-hand-dense .arc-card-art{aspect-ratio:2/1.9}
+.arc32-illustrated-hand.arc32-hand-dense .arc-card-name{font-size:10px!important;min-height:1.4em}
+.arc32-illustrated-hand.arc32-hand-dense .arc32-family{font-size:9px;padding:2px 0}
+@media(max-width:620px){
+ .arc32-board{padding:9px!important}
+ .arc32-felt{gap:4px;padding:9px 5px;border-width:4px;border-radius:30%/15%;grid-template-columns:minmax(0,.94fr) minmax(0,2.2fr) minmax(0,.94fr);grid-template-rows:auto minmax(165px,auto) auto}
+ .arc32-chair{gap:2px;padding:4px 2px}.arc32-chair-name{font-size:11px}.arc32-chair .arc-seal-count{font-size:11px}
+ .arc32-hidden-fan{min-height:23px}.arc32-hidden-fan .arc-card.arc-back{width:20px;min-width:20px;height:28px}.arc32-hidden-fan .arc-card.arc-back+.arc-back{margin-left:-11px!important}
+ .arc32-pile-art,.arc32-pile-art .arc-card.arc-back,.arc32-pile-art .arc32-empty{width:42px;height:55px}
+ .arc32-played-row .arc-card.arc-back{width:32px;height:45px}
+ .arc32-illustrated-hand{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .arc32-illustrated-hand .arc-card-name{font-size:11px!important;min-height:1.7em}
+ .arc32-illustrated-hand .arc32-family{font-size:10px;padding:3px 1px}
+ .arc32-illustrated-hand.arc32-hand-medium{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .arc32-illustrated-hand.arc32-hand-dense{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+ .arc32-illustrated-hand.arc32-hand-medium .arc-card-art,.arc32-illustrated-hand.arc32-hand-dense .arc-card-art{aspect-ratio:2/2.2}
+ .arc32-illustrated-hand.arc32-hand-medium .arc-card-name,.arc32-illustrated-hand.arc32-hand-dense .arc-card-name{font-size:clamp(9px,2.25vw,11px)!important;min-height:1.2em;line-height:1.02;overflow-wrap:anywhere!important}
+ .arc32-illustrated-hand.arc32-hand-medium .arc32-family,.arc32-illustrated-hand.arc32-hand-dense .arc32-family{font-size:9px;padding:2px 0;letter-spacing:-.02em}
+ .arc32-illustrated-hand.arc32-hand-dense .arc32-corner{font-size:8px;top:2px;right:2px;padding:1px}
+}
+@media(prefers-reduced-motion:no-preference){.arc32-played-row .arc-back{animation:arc32-deal .32s ease-out both}@keyframes arc32-deal{from{opacity:.3;translate:0 12px}to{opacity:1;translate:0 0}}}
+@media(prefers-reduced-motion:reduce){.arc32-illustrated-hand .arc32-card{transition:none}}
+
+.arc32-illustrated-hand,.arc32-illustrated-hand.arc32-hand-medium,.arc32-illustrated-hand.arc32-hand-dense{grid-template-columns:repeat(var(--hand-desktop-count,8),minmax(0,100px));justify-content:center}
+.arc32-felt-center .arc32-reveal-row .arc32-card{width:auto;min-width:0;flex:0 1 62px}
+@media(max-width:620px){.arc32-illustrated-hand,.arc32-illustrated-hand.arc32-hand-medium,.arc32-illustrated-hand.arc32-hand-dense{grid-template-columns:repeat(var(--hand-mobile-count,4),minmax(0,88px));justify-content:center}}
