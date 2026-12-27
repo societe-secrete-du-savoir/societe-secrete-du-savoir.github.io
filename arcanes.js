@@ -16,7 +16,7 @@ const arcanePowers=Object.freeze([
  {name:'Larcin',short:'Vole 1 influence',detail:'Prend un point d’influence à l’adversaire s’il en possède, sauf si le Voile le protège.'},
  {name:'Protection',short:'Bloque le vol',detail:'Empêche l’adversaire de vous voler de l’influence pendant cette manche.'},
  {name:'Sabotage',short:'Annule le pouvoir adverse',detail:'Neutralise le pouvoir adverse cette manche. Deux Clefs se neutralisent.'},
- {name:'Seconde chance',short:'Récupère 1 soupçon',detail:'Récupère un jeton de soupçon, dans la limite de deux.'},
+ {name:'Patience',short:'+1 si vous êtes derrière',detail:'Gagne un point d’influence si vous étiez derrière votre adversaire au début de la manche.'},
  {name:'Ambition',short:'+2 influence',detail:'Gagne deux points d’influence.'},
  {name:'Usurpation',short:'Copie votre dernier pouvoir',detail:'Reproduit votre dernier pouvoir effectivement activé. Sans précédent, le Grimoire reste sans effet.'}
 ]);
@@ -24,10 +24,10 @@ function arcaneNew(){return {you:arcaneDeck(),bot:arcaneDeck(),claimsA:[],claims
 function arcaneResolve(s,a,claimA,b,claimB,accA=false,accB=false){
  if(s.history.length>=7||!s.you.includes(a)||!s.bot.includes(b)||!arcaneDeck().includes(claimA)||!arcaneDeck().includes(claimB)||s.claimsA.includes(claimA)||s.claimsB.includes(claimB))throw Error('Choix invalide');
  if((accA&&s.suspA<1)||(accB&&s.suspB<1))throw Error('Soupçon indisponible');
- const n={...s,you:s.you.filter(i=>i!==a),bot:s.bot.filter(i=>i!==b),claimsA:[...s.claimsA,claimA],claimsB:[...s.claimsB,claimB],history:s.history.map(h=>({...h})),suspA:s.suspA-(accA?1:0),suspB:s.suspB-(accB?1:0)};
+ const n={...s,you:s.you.filter(i=>i!==a),bot:s.bot.filter(i=>i!==b),claimsA:[...s.claimsA,claimA],claimsB:[...s.claimsB,claimB],history:s.history.map(h=>({...h})),suspA:s.suspA-(accA&&b===claimB?1:0),suspB:s.suspB-(accB&&a===claimA?1:0)};
  const events=[];let cancelledA=false,cancelledB=false;
- if(accA){if(b!==claimB){n.a++;cancelledB=true;events.push('Vous démasquez l’Oracle : +1 influence, son pouvoir est annulé.')}else{n.b++;events.push('L’Oracle disait vrai : +1 influence pour lui.');}}
- if(accB){if(a!==claimA){n.b++;cancelledA=true;events.push('L’Oracle vous démasque : +1 influence pour lui, votre pouvoir est annulé.')}else{n.a++;events.push('L’Oracle vous accuse à tort : +1 influence pour vous.');}}
+ if(accA){if(b!==claimB){n.a++;cancelledB=true;events.push('Vous démasquez l’Oracle : +1 influence, son pouvoir est annulé et votre sceau revient.')}else{n.b++;events.push('L’Oracle disait vrai : +1 influence pour lui, vous perdez définitivement un sceau.');}}
+ if(accB){if(a!==claimA){n.b++;cancelledA=true;events.push('L’Oracle vous démasque : +1 influence pour lui, votre pouvoir est annulé et il conserve son sceau.')}else{n.a++;events.push('L’Oracle vous accuse à tort : +1 influence pour vous, il perd définitivement un sceau.');}}
  let pa=cancelledA?null:claimA===6?s.lastA:claimA,pb=cancelledB?null:claimB===6?s.lastB:claimB;
  if(!cancelledA&&claimA===6&&pa===null)events.push('Votre Grimoire n’a pas encore de pouvoir à copier.');
  if(!cancelledB&&claimB===6&&pb===null)events.push('Le Grimoire de l’Oracle n’a pas encore de pouvoir à copier.');
@@ -37,8 +37,8 @@ function arcaneResolve(s,a,claimA,b,claimB,accA=false,accB=false){
  if(stealA){n.a++;n.b--;events.push('Votre Lune vole 1 influence.')}else if(pa===1)events.push(pb===2?'Le Voile de l’Oracle bloque votre vol.':'L’Oracle ne possède rien à voler.');
  if(stealB){n.b++;n.a--;events.push('La Lune de l’Oracle vole 1 influence.')}else if(pb===1)events.push(pa===2?'Votre Voile bloque le vol.':'Vous ne possédez rien à voler.');
  if(pa===2&&pb!==1)events.push('Votre Voile vous protège cette manche.');if(pb===2&&pa!==1)events.push('Le Voile de l’Oracle le protège cette manche.');
- if(pa===4){const before=n.suspA;n.suspA=Math.min(2,n.suspA+1);events.push(before===n.suspA?'Vos soupçons sont déjà au maximum.':'Vous récupérez un soupçon.')}
- if(pb===4){const before=n.suspB;n.suspB=Math.min(2,n.suspB+1);events.push(before===n.suspB?'Les soupçons de l’Oracle sont déjà au maximum.':'L’Oracle récupère un soupçon.')}
+ if(pa===4){if(s.a<s.b){n.a++;events.push('Votre Sablier : +1 influence, vous étiez derrière.')}else events.push('Votre Sablier ne rapporte rien : vous n’étiez pas derrière.');}
+ if(pb===4){if(s.b<s.a){n.b++;events.push('Sablier de l’Oracle : +1 influence, il était derrière.')}else events.push('Le Sablier de l’Oracle ne rapporte rien.');}
  if(pa===0){const h=n.history.find(x=>!x.revealB);if(h){h.revealB=true;events.push('Votre Astre dévoile un ancien pli adverse : '+arcaneCards[h.b].name+'.')}else events.push('Votre Astre ne trouve aucun ancien pli caché.')}
  if(pb===0){const h=n.history.find(x=>!x.revealA);if(h){h.revealA=true;events.push('L’Astre de l’Oracle dévoile un de vos anciens plis.')}else events.push('L’Astre de l’Oracle ne trouve aucun ancien pli caché.')}
  if(pa!==null)n.lastA=pa;if(pb!==null)n.lastB=pb;
@@ -48,7 +48,7 @@ function arcaneResolve(s,a,claimA,b,claimB,accA=false,accB=false){
 }
 function arcaneBotPlan(s,rng=Math.random){
  const options=arcaneDeck().filter(i=>!s.claimsB.includes(i));if(!options.length)throw Error('Pas d’annonce');
- const score=i=>[s.history.some(h=>!h.revealA)?1.7:.25,s.a>0?2.3:.45,s.b>0?1.05:.3,1.3,s.suspB<2?2.05:.4,3,s.lastB===5?2.75:s.lastB===null?.1:1.75][i];
+ const score=i=>[s.history.some(h=>!h.revealA)?1.7:.25,s.a>0?2.3:.45,s.b>0?1.05:.3,1.3,s.b<s.a?1.8:.35,3,s.lastB===5?2.75:s.lastB===null?.1:1.75][i];
  const claim=rng()<.34?options[Math.floor(rng()*options.length)]:options.reduce((best,i)=>score(i)+(s.bot.includes(i)?.45:0)>score(best)+(s.bot.includes(best)?.45:0)?i:best,options[0]);
  const other=s.bot.filter(i=>i!==claim);const actual=s.bot.includes(claim)&&(!other.length||rng()<.66)?claim:(other.length?other[Math.floor(rng()*other.length)]:s.bot[0]);
  return {actual,claim};
@@ -71,11 +71,11 @@ function arcaneGuard(root){if(user?.id&&profile&&!guestToken)return true;miniNod
 
 function arcaneRules(root){
  const d=miniNode(root,'details','arc-rules');miniNode(d,'summary','','Règles de la bataille menteuse');
- miniNode(d,'p','','Sept cartes, deux jetons de soupçon et zéro influence au départ. Votre objectif : avoir plus d’influence que l’Oracle après sept manches.');
+ miniNode(d,'p','','Sept cartes, deux sceaux de suspicion et zéro influence au départ. Votre objectif : avoir plus d’influence que l’Oracle après sept manches.');
  const steps=miniNode(d,'ol','arc-rules-steps');
- miniNode(steps,'li','','Posez une carte face cachée. Annoncez son nom véritable ou celui d’un autre Arcane encore jamais annoncé par vous.');
- miniNode(steps,'li','','Les annonces sont dévoilées ensemble, mais les cartes restent cachées. Croyez votre adversaire ou dépensez un soupçon pour l’accuser.');
- miniNode(steps,'li','','Si le mensonge est démasqué : le menteur perd son pouvoir et l’accusateur gagne 1 influence. Si l’accusation est fausse : l’accusé gagne 1 influence et conserve son pouvoir. Sans accusation, le pouvoir annoncé s’applique, même si c’est un mensonge.');
+ miniNode(steps,'li','','Les deux joueurs posent une carte face cachée. Ensuite, chacun annonce son nom véritable ou celui d’un autre Arcane encore jamais annoncé par lui.');
+ miniNode(steps,'li','','Les annonces sont dévoilées ensemble, mais les cartes restent cachées. Croyez votre adversaire ou criez « Menteur ! » si vous avez encore un sceau.');
+ miniNode(steps,'li','','Accusation juste : le menteur perd son pouvoir, l’accusateur gagne 1 influence et récupère son sceau. Accusation fausse : l’accusé gagne 1 influence et conserve son pouvoir ; l’accusateur perd définitivement un sceau. Après deux erreurs, plus aucune accusation n’est possible. Sans accusation, le pouvoir annoncé s’applique, même si c’est un mensonge.');
  miniNode(steps,'li','','Les pouvoirs restants s’appliquent ensemble. Les Clefs annulent d’abord les pouvoirs adverses, puis les Couronnes et les vols sont résolus. Le Voile bloque le vol ; les autres pouvoirs agissent ensuite.');
  miniNode(steps,'li','','Chaque carte posée et chaque annonce sont consommées après la manche. Les cartes non démasquées restent cachées. Les scores ne descendent pas sous zéro. Le meilleur score après sept manches l’emporte.');
  miniNode(d,'h4','','Pouvoirs des Arcanes');
@@ -96,8 +96,8 @@ function arcaneTutorial(){
  let step=0;
  function render(){root.textContent='';miniNode(root,'small','arc-muted','Étape '+(step+1)+' / 3');const row=miniNode(root,'div','arc-showcase'),text=miniNode(root,'p','arc-feedback');text.setAttribute('role','status');const actions=miniNode(root,'div','arc-actions');
   if(step===0){miniNode(root,'h3','','Un mensonge utile');arcaneCard(row,3);arcaneCard(row,5);text.textContent='Vous avez posé la Clef. Annoncez la Couronne pour tenter de gagner deux points à la place.';arenaButton(actions,'Annoncer la Couronne',()=>{text.textContent='L’Oracle vous croit : le pouvoir de la Couronne s’applique. +2 influence !';actions.textContent='';arenaButton(actions,'Étape suivante',()=>{step++;render()}).classList.add('primary')}).classList.add('primary');}
-  else if(step===1){miniNode(root,'h3','','Démasquer un mensonge');arcaneBack(row);arcaneCard(row,5);text.textContent='L’Oracle prétend jouer la Couronne. Votre Astre avait révélé sa Couronne dans un ancien pli : il ne peut plus l’avoir.';arenaButton(actions,'Démasquer',()=>{row.textContent='';arcaneCard(row,1);text.textContent='C’était la Lune : vous gagnez 1 influence et annulez son pouvoir annoncé.';actions.textContent='';arenaButton(actions,'Étape suivante',()=>{step++;render()}).classList.add('primary')}).classList.add('primary');}
-  else{miniNode(root,'h3','','Attention aux accusations');arcaneBack(row);arcaneCard(row,4);text.textContent='L’Oracle annonce le Sablier. Il vous reste un soupçon, mais aucun indice de mensonge. Croire ou accuser ?';for(const [label,acc] of [['Croire',false],['Démasquer',true]])arenaButton(actions,label,()=>{row.textContent='';arcaneCard(row,4);text.textContent=acc?'Le Sablier était bien joué : l’Oracle reçoit 1 influence. Votre soupçon est consommé.':'Le Sablier était bien joué. Vous conservez votre soupçon pour plus tard.';actions.textContent='';arenaButton(actions,'Affronter l’Oracle',arcaneBot).classList.add('primary')});}
+  else if(step===1){miniNode(root,'h3','','Démasquer un mensonge');arcaneBack(row);arcaneCard(row,5);text.textContent='L’Oracle prétend jouer la Couronne. Votre Astre avait révélé sa Couronne dans un ancien pli : il ne peut plus l’avoir.';arenaButton(actions,'Menteur !',()=>{row.textContent='';arcaneCard(row,1);text.textContent='C’était la Lune : vous gagnez 1 influence, récupérez votre sceau et annulez son pouvoir annoncé.';actions.textContent='';arenaButton(actions,'Étape suivante',()=>{step++;render()}).classList.add('primary')}).classList.add('primary');}
+  else{miniNode(root,'h3','','Attention aux accusations');arcaneBack(row);arcaneCard(row,4);text.textContent='L’Oracle annonce le Sablier. Il vous reste un sceau, mais aucun indice de mensonge. Croire ou accuser ?';for(const [label,acc] of [['Croire',false],['Menteur !',true]])arenaButton(actions,label,()=>{row.textContent='';arcaneCard(row,4);text.textContent=acc?'Le Sablier était bien joué : l’Oracle reçoit 1 influence. Votre sceau est définitivement perdu.':'Le Sablier était bien joué. Vous conservez votre sceau pour plus tard.';actions.textContent='';arenaButton(actions,'Affronter l’Oracle',arcaneBot).classList.add('primary')});}
   arcaneRules(root);arenaButton(root,'Retour aux Arcanes',arcaneMenu);
  }render();
 }
@@ -120,13 +120,14 @@ function arcaneBot(){
  function render(){
   if(!root.isConnected)return;const previousScroll=board.querySelector('.arc-player-fan .arc-fan-shell')?.scrollLeft||0;board.textContent='';
   const done=phase==='finished',resolved=phase==='resolved'||done,last=state.history.at(-1),round=state.history.length+(resolved?0:1);
-  const score=miniNode(board,'div','arc-score');for(const [name,n,sus] of [['Vous',state.a,state.suspA],['L’Oracle',state.b,state.suspB]]){const box=miniNode(score,'div','');miniNode(box,'span','',name+' · influence');miniNode(box,'strong','',String(n));const tokens=miniNode(box,'span','arc-seal-count',('✦ '.repeat(sus)+'◇ '.repeat(2-sus)).trim());tokens.setAttribute('aria-label',sus+' soupçons disponibles');}
+  const score=miniNode(board,'div','arc-score');for(const [name,n,sus] of [['Vous',state.a,state.suspA],['L’Oracle',state.b,state.suspB]]){const box=miniNode(score,'div','');miniNode(box,'span','',name+' · influence');miniNode(box,'strong','',String(n));const tokens=miniNode(box,'span','arc-seal-count',('✦ '.repeat(sus)+'◇ '.repeat(2-sus)).trim());tokens.setAttribute('aria-label',sus+' sceaux de suspicion disponibles');}
   miniNode(board,'div','arc-round','Manche '+Math.min(7,round)+' / 7 · entraînement sans Élo');
   if(!done&&state.bot.length)arcaneOpponentFan(board,state.bot.length);
-  miniNode(board,'h3','arc-phase',phase==='prepare'?'1. Préparez votre mensonge':phase==='accuse'?'2. Croire ou démasquer ?':phase==='reveal'?'3. Le verdict':done?'Fin du duel':'3. Les pouvoirs');
+  miniNode(board,'h3','arc-phase',phase==='prepare'?'1. Posez votre carte':phase==='declare'?'2. Faites votre annonce':phase==='accuse'?'3. Croire ou accuser ?':phase==='reveal'?'4. Le verdict':done?'Fin du duel':'4. Les pouvoirs');
   const status=miniNode(board,'p','arc-feedback');status.setAttribute('role','status');
-  if(phase==='prepare')status.textContent='Choisissez une vraie carte de votre main, puis annoncez le pouvoir que vous souhaitez faire croire à l’Oracle.';
-  else if(phase==='accuse')status.textContent='L’Oracle annonce '+arcaneCards[plan.claim].name+'. Il peut mentir : croyez-le ou dépensez un soupçon pour le démasquer.';
+  if(phase==='prepare')status.textContent='Choisissez une carte dans votre main. L’Oracle a déjà posé la sienne face cachée.';
+  else if(phase==='declare')status.textContent='Les cartes sont posées. Annoncez maintenant un Arcane : la vérité… ou un mensonge.';
+  else if(phase==='accuse')status.textContent='L’Oracle annonce '+arcaneCards[plan.claim].name+'. Il peut mentir : croyez-le ou criez « Menteur ! ». Votre sceau revient si vous avez raison.';
   else if(phase==='reveal')status.textContent='Les accusations se résolvent…';
   else if(done)status.textContent=state.a>state.b?'Victoire !':state.a<state.b?'L’Oracle remporte le duel.':'Égalité !';
   else status.textContent='La manche est résolue.';
@@ -143,15 +144,19 @@ function arcaneBot(){
    state.you.forEach((i,index)=>{const b=arcaneCard(fan.fan,i,{button:true,selected:selected===i,onClick:()=>{if(phase!=='prepare')return;selected=i;render();focusCard(i)}});b.dataset.arcane=String(i);fan.add(b,index,arcaneShort[i]);});
    fan.shell.scrollLeft=previousScroll;
    if(selected!==null)miniNode(board,'p','arc-muted','Carte réellement posée : '+arcaneCards[selected].name+'. Vous pouvez annoncer autre chose.');
+   const pose=arenaButton(miniNode(board,'div','arc-actions'),'Poser ma carte',()=>{if(phase!=='prepare'||selected===null)return;phase='declare';render()});pose.classList.add('primary');pose.disabled=selected===null;
+  }
+  if(phase==='declare'){
+   const table=miniNode(board,'div','arc-tabletop'),yours=miniNode(table,'div','arc-seat'),theirs=miniNode(table,'div','arc-seat');miniNode(yours,'small','','Votre carte posée');arcaneBack(yours);miniNode(theirs,'small','','Carte de l’Oracle');arcaneBack(theirs);miniNode(board,'p','arc-muted','Vous seul connaissez votre carte : '+arcaneCards[selected].name+'.');
    miniNode(board,'h3','arc-hand-title','Votre annonce');
    const declarations=miniNode(board,'div','arc-declarations');for(const i of arcaneDeck()){
-    const used=state.claimsA.includes(i);const b=miniNode(declarations,'button','arc-declaration'+(claim===i?' is-selected':''));b.type='button';b.disabled=used;b.setAttribute('aria-pressed',String(claim===i));miniNode(b,'strong','',arcaneCards[i].symbol+' '+arcaneCards[i].name);miniNode(b,'span','',used?'Déjà annoncé':arcanePowers[i].short);b.onclick=()=>{if(phase==='prepare'&&!used){claim=i;render();board.querySelector('.arc-declaration.is-selected')?.focus({preventScroll:true})}};
+    const used=state.claimsA.includes(i);const b=miniNode(declarations,'button','arc-declaration'+(claim===i?' is-selected':''));b.type='button';b.disabled=used;b.setAttribute('aria-pressed',String(claim===i));miniNode(b,'strong','',arcaneCards[i].symbol+' '+arcaneCards[i].name);miniNode(b,'span','',used?'Déjà annoncé':arcanePowers[i].short);b.onclick=()=>{if(phase==='declare'&&!used){claim=i;render();board.querySelector('.arc-declaration.is-selected')?.focus({preventScroll:true})}};
    }if(claim!==null){miniNode(board,'p','arc-muted',arcanePowers[claim].detail);if(selected!==null)miniNode(board,'p','arc-bluff-marker',selected===claim?'Vous dites la vérité.':'Votre annonce est un mensonge.');}
-   const action=miniNode(board,'div','arc-actions');const b=arenaButton(action,'Sceller mon annonce',()=>{if(phase!=='prepare'||selected===null||claim===null)return;botAcc=arcaneBotAccuse(state,claim);phase='accuse';render()});b.classList.add('primary');b.disabled=selected===null||claim===null;
+   const action=miniNode(board,'div','arc-actions');const b=arenaButton(action,'Sceller mon annonce',()=>{if(phase!=='declare'||selected===null||claim===null)return;botAcc=arcaneBotAccuse(state,claim);phase='accuse';render()});b.classList.add('primary');b.disabled=selected===null||claim===null;
   }
   if(phase==='accuse'){
    const action=miniNode(board,'div','arc-actions');function decide(acc){if(phase!=='accuse'||acc&&state.suspA<1)return;const a=selected,ca=claim,b=plan.actual,cb=plan.claim,ab=botAcc;phase='reveal';render();timer=setTimeout(()=>{if(!root.isConnected||phase!=='reveal')return;state=arcaneResolve(state,a,ca,b,cb,acc,ab);phase=state.history.length===7?'finished':'resolved';render()},650)}
-   arenaButton(action,'Croire l’Oracle',()=>decide(false)).classList.add('primary');const accuse=arenaButton(action,'✦ Démasquer ('+state.suspA+')',()=>decide(true));accuse.disabled=state.suspA<1;
+   arenaButton(action,'Croire l’Oracle',()=>decide(false)).classList.add('primary');const accuse=arenaButton(action,'✦ Menteur ! ('+state.suspA+')',()=>decide(true));accuse.disabled=state.suspA<1;
   }
   if(resolved){const events=miniNode(board,'ul','arc-verdict-events');last.events.forEach(e=>miniNode(events,'li','',e));const action=miniNode(board,'div','arc-actions');if(done){miniNode(board,'p','arc-muted','Votre Élo et votre prestige restent inchangés.');arenaButton(action,'Rejouer',arcaneBot).classList.add('primary')}else arenaButton(action,'Manche suivante',()=>{startRound();render()}).classList.add('primary');}
   const known=miniNode(board,'details','arc-history');miniNode(known,'summary','','Annonces et cartes dévoilées');const list=miniNode(known,'ol','');state.history.forEach(h=>miniNode(list,'li','', 'Vous : '+arcaneShort[h.claimA]+' (carte réelle : '+arcaneShort[h.a]+') · Oracle : '+arcaneShort[h.claimB]+' (carte réelle : '+(h.revealB?arcaneShort[h.b]:'cachée')+')'));if(!state.history.length)miniNode(known,'p','','Aucun pli joué.');
