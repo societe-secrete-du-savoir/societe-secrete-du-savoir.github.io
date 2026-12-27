@@ -109,3 +109,58 @@
  .arc-tabletop{max-width:220px}
 }
 @media(max-width:350px){.arc-hand{grid-template-columns:repeat(2,minmax(0,1fr))}.arc-tutorial-hand{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Card hands: overlapping like a physical fan, not a row of cards laid on felt. */
+.arc-fan-wrap{max-width:100%;margin:0 auto}
+.arc-fan-shell{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#bca16f #203229;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.arc-fan{
+ --fan-card-width:124px;--fan-overlap:46px;
+ display:flex;flex-flow:row nowrap;justify-content:center;align-items:flex-end;
+ width:max-content;min-width:100%;box-sizing:border-box;
+ padding:35px 16px 31px;isolation:isolate
+}
+.arc-fan .arc-fan-card{
+ flex:0 0 var(--fan-card-width);width:var(--fan-card-width);max-width:var(--fan-card-width);
+ position:relative;z-index:var(--fan-order,1);
+ transform:translateY(var(--fan-lift,0px)) rotate(var(--fan-angle,0deg));
+ transform-origin:50% 94%;transition:transform .22s ease,filter .2s,box-shadow .2s;
+ margin:0!important;
+}
+.arc-fan .arc-fan-card+.arc-fan-card{margin-left:calc(-1 * var(--fan-overlap))!important}
+.arc-fan .arc-fan-card.is-selected{
+ z-index:20;
+ transform:translateY(calc(var(--fan-lift,0px) - 25px)) rotate(0deg);
+ box-shadow:0 10px 20px #0007;
+}
+.arc-fan .arc-fan-card:focus-visible{z-index:21}
+.arc-fan .arc-fan-card.arc-unavailable{opacity:.55;filter:saturate(.6)}
+.arc-fan .arc-card-dom{padding-left:4px;padding-right:4px}
+.arc-fan-tab{
+ position:absolute;z-index:4;top:7px;left:5px;max-height:46%;
+ writing-mode:vertical-rl;transform:rotate(180deg);
+ font:700 11px Georgia,serif;letter-spacing:.02em;line-height:1;
+ padding:5px 3px;border:1px solid #8a795c;border-radius:2px;
+ color:#312719!important;background:#efe0bf;box-shadow:0 1px 3px #0002;
+ pointer-events:none
+}
+.arc-fan .arc-fan-card.is-selected .arc-fan-tab{color:#eee0bf!important;background:#294637;border-color:#bc9d67}
+.arc-opponent-hand{margin:0 auto 6px}
+.arc-opponent-fan .arc-fan{--fan-card-width:51px;--fan-overlap:27px;padding:8px 9px 16px}
+.arc-opponent-fan .arc-card.arc-back .arc-card-name{font-size:7px;padding:2px 0}
+.arc-opponent-fan .arc-card{border-radius:3px!important;box-shadow:0 2px 4px #0006}
+.arc-opponent-fan .arc-card.arc-back::before{inset:5% 5% 18%}
+.arc-hand-readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:0 auto;max-width:600px}
+.arc-hand-readout>div{background:#12241aa0;border:1px solid #bca16f65;border-radius:5px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.arc-hand-readout strong{font-family:"IM Fell English",Georgia,serif;font-size:1.04rem;color:#f2deb4}
+.arc-hand-readout span{font-size:.76rem;line-height:1.3}
+.arc-fan-hint{margin:5px auto 10px;text-align:center;font-size:.73rem;opacity:.8}
+@media(min-width:621px){.arc-fan-hint{display:none}}
+@media(max-width:620px){
+ .arc-fan{--fan-card-width:104px;--fan-overlap:57px;padding:32px 13px 27px;justify-content:center}
+ .arc-fan .arc-fan-card .arc-card-name{font-size:12px}
+ .arc-fan .arc-card-dom .arc-dom-names{font-size:10px}
+ .arc-fan .arc-fan-card.is-selected{transform:translateY(calc(var(--fan-lift,0px) - 21px)) rotate(0deg)}
+ .arc-opponent-fan .arc-fan{--fan-card-width:43px;--fan-overlap:20px;padding:8px 8px 15px}
+ .arc-fan-tab{font-size:10px;left:4px}
+}
+@media(prefers-reduced-motion:reduce){.arc-fan .arc-fan-card{transition:none}}

@@ -88,6 +88,17 @@ function arcaneStrategyLesson(root){
   arenaButton(root,'Retour aux Arcanes',arcaneMenu);
  }paint();
 }
+/* A real hand is a fan of overlapping cards. Only the player's cards show their faces. */
+function arcaneFan(parent,count,kind,label){
+ const wrap=miniNode(parent,'div','arc-fan-wrap arc-'+kind+'-fan');const shell=miniNode(wrap,'div','arc-fan-shell');
+ const fan=miniNode(shell,'div','arc-fan');fan.setAttribute('role','group');fan.setAttribute('aria-label',label);
+ fan.style.setProperty('--fan-count',String(count));
+ return {wrap,shell,fan,add:(card,index,name)=>{const centered=index-(count-1)/2;const angle=count<2?0:centered*Math.min(6,24/Math.max(1,count-1));card.classList.add('arc-fan-card');card.style.setProperty('--fan-angle',angle+'deg');card.style.setProperty('--fan-lift',(Math.abs(centered)*3)+'px');card.style.setProperty('--fan-order',String(index+1));if(name)miniNode(card,'span','arc-fan-tab',name).setAttribute('aria-hidden','true');}}
+}
+function arcaneOpponentFan(parent,count){
+ const wrap=miniNode(parent,'div','arc-opponent-hand');miniNode(wrap,'small','arc-offer-title','Main de l’Oracle · '+count+' carte'+(count===1?'':'s'));
+ const fan=arcaneFan(wrap,count,'opponent','Cartes cachées de l’Oracle');for(let i=0;i<count;i++)fan.add(arcaneBack(fan.fan),i);return fan;
+}
 function arcaneBot(){
  const root=miniLayout('Les Arcanes du Cercle');if(!arcaneGuard(root))return;root.classList.add('arc-root');
  const board=miniNode(root,'div','arc-board');let state=arcaneNew(),selected=null,offered=[],botOffer=[],committed=null,botSeal=false,seal=false,phase='presage',timer=null;
@@ -103,15 +114,15 @@ function arcaneBot(){
  function announce(i){if(phase!=='presage'||!state.you.includes(i))return;if(offered.includes(i))offered=offered.filter(j=>j!==i);else if(offered.length<2)offered=[...offered,i];render();focusCard(i)}
  function focusCard(i){board.querySelector('.arc-hand button[data-arcane="'+i+'"]')?.focus({preventScroll:true})}
  function render(){
-  if(!root.isConnected)return;board.textContent='';
+  if(!root.isConnected)return;const previousScroll=board.querySelector('.arc-player-fan .arc-fan-shell')?.scrollLeft||0;board.textContent='';
   const finished=phase==='finished',last=state.history.at(-1),resolved=phase==='resolved'||finished;
   const round=state.history.length+(resolved?0:1);
   const score=miniNode(board,'div','arc-score');
   for(const [name,n,seals] of [['Vous',state.a,state.sealsA],['L’Oracle',state.b,state.sealsB]]){const box=miniNode(score,'div','');miniNode(box,'span','',name);miniNode(box,'strong','',String(n));const tokens=miniNode(box,'span','arc-seal-count',('✦ '.repeat(seals)+'◇ '.repeat(2-seals)).trim());tokens.setAttribute('aria-label',seals+' sceaux disponibles');}
-  miniNode(board,'div','arc-round','Manche '+Math.min(7,round)+' / 7 · entraînement sans Élo');miniNode(board,'h3','arc-phase',phase==='presage'?'1. Les Présages':phase==='choose'?'2. Le Choix':phase==='reveal'?'3. La Révélation':finished?'Fin du duel':'3. Résultat');
+  miniNode(board,'div','arc-round','Manche '+Math.min(7,round)+' / 7 · entraînement sans Élo');if(!finished)arcaneOpponentFan(board,state.bot.length);miniNode(board,'h3','arc-phase',phase==='presage'?'1. Les Présages':phase==='choose'?'2. Le Choix':phase==='reveal'?'3. La Révélation':finished?'Fin du duel':'3. Résultat');
   const status=miniNode(board,'p','arc-feedback');status.setAttribute('role','status');
   if(phase==='presage'){
-   status.textContent='Choisissez deux cartes à annoncer. L’Oracle a déjà scellé ses présages.';const row=miniNode(board,'div','arc-presage-placeholder');arcaneBack(row);arcaneBack(row);
+   status.textContent='Choisissez deux cartes dans votre main. L’Oracle a déjà choisi les siennes.';
   }else if(phase==='choose'){
    status.textContent='Les présages sont révélés. Choisissez une seule de vos deux cartes.';
    miniNode(board,'small','arc-offer-title','Présages de l’Oracle');const row=miniNode(board,'div','arc-offer-row');botOffer.forEach(i=>arcaneCard(row,i));
@@ -127,14 +138,20 @@ function arcaneBot(){
   if(!finished){
    if(resolved){miniNode(board,'p','arc-muted',state.you.length+' carte(s) restantes. La carte annoncée mais non jouée est revenue dans votre main.')}
    miniNode(board,'h3','arc-hand-title','Votre main · '+state.you.length+' carte'+(state.you.length===1?'':'s'));
-   const hand=miniNode(board,'div','arc-hand');
-   for(const i of arcaneDeck()){
-    if(!state.you.includes(i)){const used=miniNode(hand,'div','arc-used');miniNode(used,'span','',arcaneCards[i].symbol);miniNode(used,'small','',arcaneCards[i].name+' · joué');continue;}
+   const fan=arcaneFan(board,state.you.length,'player','Votre main de cartes');const hand=fan.fan;
+   state.you.forEach((i,index)=>{
     const selectable=phase==='presage'||(phase==='choose'&&offered.includes(i));const active=phase==='presage'?offered.includes(i):selected===i;
     const b=arcaneCard(hand,i,{button:selectable,selected:active,onClick:()=>{if(phase==='presage'){announce(i);return;}if(phase!=='choose'||!offered.includes(i))return;selected=i;render();focusCard(i)}});
     if(selectable)b.dataset.arcane=String(i);else{b.setAttribute('aria-disabled','true');if(phase==='choose')b.classList.add('arc-unavailable')}
-   }
-   miniNode(board,'p','arc-muted','Arcanes encore disponibles chez l’Oracle : '+state.bot.map(i=>arcaneCards[i].name).join(' · '));
+    fan.add(b,index,arcaneShort[i]);
+   });
+   fan.shell.scrollLeft=previousScroll;
+   // The fan exposes the titles even when overlapping. The selected cards' matchups remain fully readable.
+   const inspect=miniNode(board,'div','arc-hand-readout');const chosen=phase==='presage'?offered:phase==='choose'&&selected!==null?[selected]:[];
+   if(chosen.length){chosen.forEach(i=>{const line=miniNode(inspect,'div','');miniNode(line,'strong','',arcaneCards[i].name);miniNode(line,'span','','Domine : '+arcaneWins(i).map(j=>arcaneShort[j]).join(' · '));})}
+   else if(phase==='presage')miniNode(inspect,'p','arc-muted','Touchez une carte pour la soulever et lire ses affinités.');
+   if(phase==='presage'||phase==='choose')miniNode(board,'p','arc-fan-hint','Faites glisser la main si nécessaire pour voir toutes les cartes.');
+
   }
   const action=miniNode(board,'div','arc-actions');
   if(phase==='presage'){
