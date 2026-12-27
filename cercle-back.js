@@ -12,7 +12,7 @@ function installCercleBack(){
   arena:{parent:'playHub'},arenaRanking:{parent:'arena'},arenaQuestion:{parent:'arena',temporary:true,game:true},arenaResult:{parent:'arena'},
   symbiosis:{parent:'playHub'},symRound:{parent:'symbiosis',temporary:true,game:true},symReview:{parent:'symbiosis'},
   cabinetEnigmes:{parent:'playHub'},cabinetOpen:{parent:'cabinetEnigmes',temporary:true},
-  miniGames:{parent:'playHub'},miniMemberGames:{parent:'miniGames'},miniTutorial:{parent:'miniGames'},miniOpen:{parent:'miniMemberGames',temporary:true,game:true},miniBot:{parent:'miniGames',temporary:true,game:true},
+  miniGames:{parent:'playHub'},arcaneMenu:{parent:'miniGames'},arcaneTutorial:{parent:'arcaneMenu'},arcaneBot:{parent:'arcaneMenu',temporary:true,game:true},miniMemberGames:{parent:'miniGames'},miniTutorial:{parent:'miniGames'},miniOpen:{parent:'miniMemberGames',temporary:true,game:true},miniBot:{parent:'miniGames',temporary:true,game:true},
   ranking:{parent:'home'},monthlyPantheon:{parent:'home'},monthlyChampions:{parent:'monthlyPantheon'},
   alliance:{parent:'home'},memberCard:{parent:'home'},portraitPage:{parent:'memberCard'},memberDirectory:{parent:'memberCard'},publicMemberCard:{parent:'memberDirectory'},
   notificationPage:{parent:'home'},missivePage:{parent:'home'},archives:{parent:'home'},iconotheque:{parent:'archives'},rulesPage:{parent:'home'}
