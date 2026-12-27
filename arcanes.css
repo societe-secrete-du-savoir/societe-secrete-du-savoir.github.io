@@ -243,3 +243,32 @@
 .arc32-board .arc-actions button{white-space:normal;max-width:100%;min-height:44px}
 .arc32-board .arc32-accuse{background:#743b40!important;color:#fff4d9!important}
 @media(max-width:620px){.arc32-seats{grid-template-columns:repeat(2,minmax(0,1fr))}.arc32-board .arc-fan{--fan-card-width:91px;--fan-overlap:42px}.arc32-stage{padding:10px 5px}.arc32-card .arc32-family{font-size:10px}}
+
+/* Online lobby and multi-card reveals. */
+.arc32-lobby-box{border:1px solid #bca16f77;border-radius:7px;padding:14px;margin:12px 0}
+.arc32-bot-select{display:block;max-width:320px;margin:10px auto;text-align:left}
+.arc32-bot-select select{display:block;width:100%;margin-top:5px}
+.arc32-code{font-size:1.35rem;font-family:Georgia,serif;letter-spacing:.08em;text-align:center}
+.arc32-online .arc32-seat:not(.active){color:#e8d8ba}
+.arc32-online>.arc32-seats{margin:12px 0}
+.arc32-last{font-size:.87rem;line-height:1.45;border-top:1px solid #bca16f55;padding-top:8px}
+.arc32-revealed{max-width:360px;margin:8px auto}
+.arc32-reveal-row{display:flex;justify-content:center;align-items:stretch;gap:6px;margin:6px auto}
+.arc32-reveal-row .arc32-card{width:min(23%,94px);flex:0 1 94px}
+.arc32-reveal-row .arc32-card .arc-card-name{font-size:clamp(9px,2.4vw,12px)}
+.arc32-reveal-row .arc32-family{font-size:clamp(8px,2.2vw,11px)}
+
+/* Full hand: every physical card is visible in a compact non-scrolling grid. */
+.arc32-hand-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:6px 0 12px;width:100%}
+.arc32-hand-card{display:flex!important;position:relative;flex-direction:column;justify-content:center;align-items:center;gap:2px;box-sizing:border-box;min-width:0;min-height:64px;width:100%;margin:0!important;padding:5px 2px!important;border:1px solid #8e7953!important;border-radius:4px!important;background:#eadbc0!important;color:#30281e!important;line-height:1.04;font-family:Georgia,serif;text-transform:none!important;box-shadow:0 2px 3px #0003}
+.arc32-hand-rank{font-size:15px;line-height:1;color:#755e3a;font-weight:bold}
+.arc32-hand-name{font-size:clamp(10px,1.5vw,13px);line-height:1.08;text-align:center;overflow-wrap:normal;color:#33291e!important;font-weight:bold}
+.arc32-hand-family{font-size:10px;color:#51422c;line-height:1}
+.arc32-hand-card.is-selected{outline:2px solid #ebc66d!important;outline-offset:1px;background:#d3e2be!important;border-color:#446547!important;box-shadow:0 0 0 2px #294637;z-index:1}
+.arc32-hand-card.is-selected::after{content:"✓";position:absolute;top:2px;right:3px;color:#254631;font-size:12px;font-weight:bold}
+.arc32-hand-card:focus-visible{outline:3px solid #f1cf80!important;outline-offset:2px}
+.arc32-hand-card.arc32-lune .arc32-hand-rank{color:#405878}.arc32-hand-card.arc32-astre .arc32-hand-rank{color:#a16a2a}.arc32-hand-card.arc32-couronne .arc32-hand-rank{color:#8f454c}.arc32-hand-card.arc32-grimoire .arc32-hand-rank{color:#32624f}
+.arc32-hand-grid.compact .arc32-hand-card{min-height:48px;gap:1px;padding:3px 1px!important}
+.arc32-hand-grid.compact .arc32-hand-rank{font-size:12px}
+.arc32-countdown{display:block;color:#ecd29b!important;font-weight:bold;margin:4px 0}
+@media(max-width:620px){.arc32-hand-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.arc32-hand-card{min-height:56px}.arc32-hand-name{font-size:11px}.arc32-hand-grid.compact .arc32-hand-name{font-size:10px}.arc32-hand-family{font-size:9px}.arc32-hand-grid.compact .arc32-hand-card{min-height:44px}}
