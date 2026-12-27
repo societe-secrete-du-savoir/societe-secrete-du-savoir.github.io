@@ -164,3 +164,42 @@
  .arc-fan-tab{font-size:10px;left:4px}
 }
 @media(prefers-reduced-motion:reduce){.arc-fan .arc-fan-card{transition:none}}
+
+/* iOS-safe layout: title and dominance panel are in normal flow; neither can cover the other. */
+.arc-card:not(.arc-back){
+ aspect-ratio:auto!important;height:auto;justify-content:flex-start;align-items:stretch;gap:0;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+.arc-card:not(.arc-back)::before{display:none}
+.arc-card-art{
+ display:block;position:relative;width:100%;aspect-ratio:2/2.56;flex:0 0 auto;overflow:hidden;
+ isolation:isolate;background:#eadbc0
+}
+.arc-card-art::before{
+ content:"";position:absolute;inset:0 0 auto;aspect-ratio:2/3;width:100%;z-index:1;
+ background-image:url("./arcanes-gravures.webp");background-repeat:no-repeat;
+ background-size:400% 200%;background-position:var(--art-x,0%) var(--art-y,0%);pointer-events:none
+}
+.arc-card-art .arc-card-sig{position:absolute;z-index:0;top:15%;left:17.5%}
+.arc-card:not(.arc-back) .arc-card-name{
+ position:relative;inset:auto;width:100%;max-width:none;min-height:1.75em;
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ font-size:clamp(11px,1.8vw,15px);line-height:1.15;padding:4px 3px;
+ background:#ecdcc1;color:#352d24!important;border:0;border-bottom:1px solid #78654a88;
+ white-space:normal;overflow-wrap:normal;
+}
+.arc-card:not(.arc-back) .arc-card-dom{
+ position:relative;inset:auto;width:100%;min-height:3.6em;flex:1 0 auto;
+ box-sizing:border-box;padding:4px 3px;gap:3px;justify-content:center;
+}
+.arc-card-dom .arc-dom-label{font-size:clamp(8px,1.1vw,10px);line-height:1.12}
+.arc-card-dom .arc-dom-names{font-size:clamp(10px,1.35vw,12px);line-height:1.18}
+.arc-showcase{align-items:stretch}
+.arc-rules-steps{padding-left:1.35em;text-align:left;line-height:1.5}
+.arc-rules-steps li{margin:8px 0}
+.arc-feature .arc-rules{margin:12px 0 0}
+@media(max-width:620px){
+ .arc-card:not(.arc-back) .arc-card-name{font-size:clamp(11px,3vw,14px);padding:4px 2px}
+ .arc-card-dom .arc-dom-names{font-size:clamp(10px,2.7vw,12px)}
+ .arc-card-dom .arc-dom-label{font-size:9px}
+}

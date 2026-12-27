@@ -4,7 +4,7 @@ let miniTimer=null;
 const miniRules='Placez un sceau à tour de rôle. Encerclez un sceau adverse par ses voisins haut, bas, gauche et droite : les bords du plateau font office de murs. Un sceau posé dans un piège est capturé si son placement ne le libère pas. Trois captures pour gagner ; à défaut, le meilleur score l’emporte à la fin du temps, après 50 coups ou sur un plateau plein.';
 function miniStop(){clearInterval(miniTimer);miniTimer=null;clearInterval(arenaTimer);quizRun=null;}
 function miniNode(parent,tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;parent.append(e);return e}
-function miniRulesBox(root){const d=miniNode(root,'details','mini-rules');miniNode(d,'summary','','Règles');miniNode(d,'p','',miniRules);miniNode(d,'p','','Les duels entre membres comptent pour l’Élo existant, sans prestige. 45 secondes par tour ; un délai dépassé après le début du jeu donne la victoire à l’adversaire.');}
+function miniRulesBox(root){const d=miniNode(root,'details','mini-rules');miniNode(d,'summary','','Règles de l’Encerclement');miniNode(d,'p','',miniRules);miniNode(d,'p','','Les duels entre membres comptent pour l’Élo existant, sans prestige. 45 secondes par tour ; un délai dépassé après le début du jeu donne la victoire à l’adversaire.');}
 function miniCall(action,id=null,opponent=null,pos=null,move=null){return rpc('mini_game',{p_action:action,p_id:id,p_opponent:opponent,p_pos:pos,p_move:move})}
 function miniOpponent(g){return g.player_a===user?.id?g.name_b:g.name_a}
 function miniLayout(title){miniStop();msg('');v.innerHTML='';miniNode(v,'small','','MINI-JEUX À DEUX');miniNode(v,'h2','',title);return miniNode(v,'div','mini-root')}
@@ -18,13 +18,14 @@ async function miniGames(){
  arenaButton(game,'Défier un membre',miniMemberGames);
  arenaButton(game,'Jouer contre le bot',miniBot);
  miniNode(game,'small','','Entraînement contre le bot : aucun Élo, aucun prestige.');
+ miniRulesBox(game);
  if(typeof arcaneMenu==='function'){
  const arc=miniNode(root,'article','mini-feature arc-feature');
- miniNode(arc,'h3','','Les Arcanes du Cercle');miniNode(arc,'p','','Sept cartes, sept manches : devinez les intentions de l’adversaire et révélez vos choix simultanément.');
+ miniNode(arc,'h3','','Les Arcanes du Cercle');miniNode(arc,'p','','Deux présages, un choix secret. Anticipez les intentions de l’Oracle et utilisez vos deux sceaux au bon moment. Sept manches pour l’emporter.');
  const preview=miniNode(arc,'div','arc-showcase');[0,3,5].forEach(i=>arcaneCard(preview,i));
  arenaButton(arc,'Découvrir les Arcanes',arcaneMenu).classList.add('primary');
+ arcaneRules(arc);
  }
- miniRulesBox(root);
 }
 async function miniMemberGames(){
  const root=miniLayout('L’Encerclement');

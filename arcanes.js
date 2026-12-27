@@ -45,13 +45,19 @@ function arcaneRound(s,a,b,useA=false,useB=false){
 function arcaneCard(parent,i,{button=false,selected=false,onClick,small=false}={}){
  const c=arcaneCards[i],el=miniNode(parent,button?'button':'div','arc-card arc-'+c.tone+(selected?' is-selected':'')+(small?' arc-small':''));
  if(button){el.type='button';el.setAttribute('aria-pressed',String(selected));el.setAttribute('aria-label',c.name+' bat '+arcaneWins(i).map(j=>arcaneCards[j].name).join(', '));el.onclick=onClick}
- miniNode(el,'span','arc-card-border');miniNode(el,'span','arc-card-sig',c.symbol).setAttribute('aria-hidden','true');miniNode(el,'span','arc-card-name',c.name);const dom=miniNode(el,'span','arc-card-dom');miniNode(dom,'span','arc-dom-label','Domine');miniNode(dom,'span','arc-dom-names',arcaneWins(i).map(j=>arcaneShort[j]).join(' · '));return el;
+ const art=miniNode(el,'span','arc-card-art');miniNode(art,'span','arc-card-sig',c.symbol).setAttribute('aria-hidden','true');miniNode(el,'span','arc-card-name',c.name);const dom=miniNode(el,'span','arc-card-dom');miniNode(dom,'span','arc-dom-label','Domine');miniNode(dom,'span','arc-dom-names',arcaneWins(i).map(j=>arcaneShort[j]).join(' · '));return el;
 }
 function arcaneBack(parent){const b=miniNode(parent,'div','arc-card arc-back');miniNode(b,'span','arc-card-border');miniNode(b,'span','arc-card-sig','✦');miniNode(b,'span','arc-card-name','Le Cercle');return b}
 function arcaneGuard(root){if(user?.id&&profile&&!guestToken)return true;miniNode(root,'p','','Rejoignez le Cercle pour accéder aux Arcanes.');return false}
 function arcaneRules(root){
- const d=miniNode(root,'details','arc-rules');miniNode(d,'summary','','Les sept Arcanes et leurs affinités');
- miniNode(d,'p','','Présage : choisissez deux cartes secrètement, puis découvrez les deux possibilités adverses. Sélectionnez une seule de vos deux cartes. La seconde revient dans votre main. À votre dernière carte, passez directement au choix final. Chaque carte domine les trois noms inscrits sur sa face et fait égalité avec elle-même. Une victoire rapporte un point. Deux sceaux par partie : dépensez-en un avant de révéler votre carte pour gagner deux points en cas de victoire ; en cas de défaite ou d’égalité, le sceau est perdu. Chaque carte jouée est retirée. Le meilleur score après sept manches gagne.');
+ const d=miniNode(root,'details','arc-rules');miniNode(d,'summary','','Règles des Arcanes');
+ miniNode(d,'p','','Vous et l’Oracle commencez avec les mêmes sept cartes et deux sceaux de puissance.');
+ const steps=miniNode(d,'ol','arc-rules-steps');
+ miniNode(steps,'li','','Présages : sélectionnez deux cartes de votre main. Les deux joueurs révèlent leurs présages.');
+ miniNode(steps,'li','','Choix secret : jouez l’une des deux cartes annoncées. Vous pouvez engager un sceau. La carte non jouée retourne dans votre main.');
+ miniNode(steps,'li','','Révélation : chaque carte domine les trois noms inscrits sur sa face. Une victoire vaut 1 point, ou 2 avec un sceau. Une défaite ou une égalité vaut 0 ; un sceau engagé est alors perdu.');
+ miniNode(steps,'li','','Fin : les cartes jouées quittent la main. Après sept manches, le meilleur score gagne. À la dernière carte, passez directement au choix secret.');
+ miniNode(d,'p','','Entraînement contre l’Oracle : aucun Élo, aucun prestige.');miniNode(d,'h4','','Affinités des sept cartes');
  const t=miniNode(d,'table','arc-table'),head=miniNode(t,'thead'),hr=miniNode(head,'tr');miniNode(hr,'th','','Arcane');miniNode(hr,'th','','Domine');const body=miniNode(t,'tbody');arcaneCards.forEach((card,i)=>{const r=miniNode(body,'tr');miniNode(r,'th','',card.symbol+' '+card.name);miniNode(r,'td','',arcaneWins(i).map(j=>arcaneCards[j].name).join(' · '))});
 }
 function arcaneMenu(){
