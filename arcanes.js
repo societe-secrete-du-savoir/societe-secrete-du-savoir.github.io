@@ -555,6 +555,6 @@ function arcMultiOpen(initial){
   if(g.hand.length)arcTableHand(surface,g.hand,selected,canPlay,id=>{if(selected.includes(id))selected=selected.filter(x=>x!==id);else if(selected.length<4)selected.push(id);render();board.querySelector('[data-card="'+id+'"]')?.focus({preventScroll:true});});
   const history=miniNode(surface,'details','arc-history');history.open=!!wasOpen;miniNode(history,'summary','','Historique ('+g.history.length+')');const log=miniNode(history,'ol','');g.history.slice().reverse().forEach(h=>miniNode(log,'li','',arcTableResultText(h,names)));
  }
- render();timer=setInterval(()=>{if(!root.isConnected){stop();return}if(!s.game||s.game.winner===null)act('status')},1000);clockTimer=setInterval(()=>{if(!root.isConnected){stop();return}arcTableRefreshClock(board,deadline)},200);
+ render();timer=setInterval(()=>{if(!root.isConnected){stop();return}if(!s.game||s.game.winner===null){if(document.hidden&&s.game) return;act('status')}},1500);clockTimer=setInterval(()=>{if(!root.isConnected){stop();return}arcTableRefreshClock(board,deadline)},1000);
  arcTableRules(root);arenaButton(root,'Quitter l’écran',()=>{stop();arcMultiMenu()});
 }
