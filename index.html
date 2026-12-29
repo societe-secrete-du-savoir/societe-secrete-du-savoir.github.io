@@ -77,7 +77,7 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
     <button type="button" onclick="missivePage()"><span class="nav-name">Missive du soir</span><span class="nav-hint">Lecture quotidienne</span></button>
     <button type="button" onclick="archives()"><span class="nav-name">Archives</span><span class="nav-hint">Sources et Iconothèque</span></button>
     <button type="button" onclick="rulesPage()"><span class="nav-name">Règles du Cercle</span><span class="nav-hint">Comment jouer</span></button>
-    <button type="button" id="themeMenuToggle">☾ Mode sombre</button>
+    <button type="button" onclick="window.location.href='./confidentialite.html'"><span class="nav-name">Confidentialité</span><span class="nav-hint">Mes données et mes droits</span></button><button type="button" id="themeMenuToggle">☾ Mode sombre</button>
    </div>
   </div>
  </div>
@@ -121,7 +121,7 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
     </div>
     <p class="public-foot">Un projet indépendant, créé avec passion pour tous les amoureux du savoir.</p>
   </div>
-</div><noscript><p>Activez JavaScript pour vous inscrire ou rejoindre un salon du Conclave.</p></noscript></section></main><script>
+</div><noscript><p>Activez JavaScript pour vous inscrire ou rejoindre un salon du Conclave.</p></noscript></section><footer style="text-align:center;padding:20px 10px;font-size:.85rem"><a href="./confidentialite.html" style="color:inherit;text-decoration:underline">Confidentialité et données personnelles</a> · <a href="mailto:contact.lecercle.savoir@gmail.com" style="color:inherit;text-decoration:underline">Contact</a></footer></main><script>
 (function(){
  const root=document.documentElement;
  const buttons=[document.getElementById('themeGuestToggle'),document.getElementById('themeMenuToggle')];
@@ -142,11 +142,11 @@ body:has(#nav:not([hidden])) #themeGuestToggle{display:none}
  window.addEventListener('storage',function(event){if(event.key==='cercle-theme')render(event.newValue==='dark');});
  render(root.dataset.theme==='dark');
 })();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261228-reconnexion-epreuves"></script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="./flags.js?v=2"></script><script src="./main.js?v=20261229-confidentialite"></script>
 <script src="./alliances.js?v=20261226-pact-rename"></script>
 <script src="./navigation.js?v=20261226-confessions"></script>
 <script src="./duels.js?v=20261226-minijeux"></script>
 <script src="./profiles.js?v=20261228-fileuse-ombres"></script>
 <script src="./symbiosis.js?v=20261225-streak"></script>
 <script src="./enigmes.js?v=4"></script>
-<script src="./conclave.js?v=20261226-replay"></script><script src="./confessions.js?v=2"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./pantheon.js?v=20261226-saison18h"></script><script src="./landing.js?v=20261226-porte"></script><script src="./minigames.js?v=20261227-table32"></script><script src="./arcanes.js?v=20261228-stabilite"></script><script src="./cercle-back.js?v=20261228-stabilite"></script><script src="./boot.js?v=20261228-fileuse-ombres"></script></body></html>
+<script src="./conclave.js?v=20261229-confidentialite"></script><script src="./confessions.js?v=2"></script><script src="./iconotheque.js?v=1"></script><script src="./missive.js?v=20261225-5"></script><script src="./pantheon.js?v=20261226-saison18h"></script><script src="./landing.js?v=20261226-porte"></script><script src="./minigames.js?v=20261227-table32"></script><script src="./arcanes.js?v=20261228-stabilite"></script><script src="./cercle-back.js?v=20261228-stabilite"></script><script src="./boot.js?v=20261228-fileuse-ombres"></script></body></html>
