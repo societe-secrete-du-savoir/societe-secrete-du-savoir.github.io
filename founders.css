@@ -1,0 +1,36 @@
+/* Le Sceau des XVIII — distinction historique des premiers membres. */
+.founder-identity{font-family:"IM Fell English",Georgia,serif;font-size:1.12em;font-style:italic;text-align:center;color:#795b2b;margin:6px 0 16px;letter-spacing:.025em}
+:root[data-theme="dark"] .founder-identity{color:#e4c47f}
+#memberPortrait:has(.founder-portrait-frame),#publicPortrait:has(.founder-portrait-frame){text-align:center;overflow:visible}
+#memberPortrait .founder-portrait-frame,#publicPortrait .founder-portrait-frame{margin:38px auto 42px!important;isolation:isolate;overflow:visible}
+.founder-portrait-ornament{position:absolute;left:50%;top:50%;width:166px;height:166px;transform:translate(-50%,-50%);background:url("./founder-seal.webp") center/contain no-repeat;z-index:2;pointer-events:none}
+.founder-portrait-seal{position:absolute;left:50%;top:calc(50% + 60px);transform:translate(-50%,-50%);z-index:4;display:grid;place-items:center;width:30px;height:27px;color:#33230f;text-shadow:0 1px 0 #f4d18c80;font:700 10px/1 Georgia,serif;letter-spacing:-.25px;pointer-events:none}
+.founder-portrait-frame .seal-grade{left:calc(100% + 20px)!important;right:auto;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;z-index:4!important}
+#memberPortrait .founder-portrait-frame[data-champion-ornament="true"]::before,#publicPortrait .founder-portrait-frame[data-champion-ornament="true"]::before{top:-31px;z-index:5}
+#memberPortrait .founder-portrait-frame[data-champion-ornament="true"]::after,#publicPortrait .founder-portrait-frame[data-champion-ornament="true"]::after{bottom:-36px;z-index:5}
+.founder-distinction{grid-column:1/-1;position:relative;overflow:hidden;padding:clamp(20px,5vw,36px) clamp(13px,4vw,36px);border:4px double #b48b47;border-radius:4px;background:radial-gradient(ellipse at 50% 1%,#5f5330 0%,#26372f 35%,#19251f 75%);box-shadow:inset 0 0 0 1px #be9b5b54,0 6px 20px #21170d23;color:#f1e4c9;text-align:center}
+.founder-eyebrow{display:block;color:#e5c785;font-size:10px;letter-spacing:.18em;margin:0 0 14px}
+.founder-medal-art{position:relative;display:grid;place-items:center;width:clamp(150px,36vw,218px);aspect-ratio:1;margin:8px auto 15px;isolation:isolate;flex-shrink:0}
+.founder-medal-art::before{content:"";position:absolute;inset:0;background:url("./founder-seal.webp") center/contain no-repeat;z-index:2;pointer-events:none}
+.founder-medal-art::after{content:"2026";position:absolute;top:86.6%;left:50%;transform:translate(-50%,-50%);z-index:3;font:700 clamp(9px,2.2vw,12px)/1 Georgia,serif;color:#38250b;letter-spacing:0}
+.founder-medal-number{display:grid;place-items:center;position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);width:65%;height:65%;border-radius:50%;border:2px solid #b78e4f;background:radial-gradient(circle at 50% 35%,#3b5440,#1d2b24 70%);font:400 clamp(29px,8vw,56px)/1 "IM Fell English",Georgia,serif;letter-spacing:.01em;color:#eacb87;text-shadow:0 2px 3px #0008;z-index:1}
+#view .founder-distinction h3{margin:5px 0 0;color:#f2d89e;font-size:clamp(30px,7vw,43px);line-height:1.04}
+.founder-number-label{margin:10px 0 6px;color:#e3c991;letter-spacing:.055em;font-size:clamp(12px,3vw,15px)}
+.founder-description{max-width:550px;margin:9px auto 24px;color:#f0e2c7;font-style:italic;font-size:14px;line-height:1.75}
+.founder-letter{display:block;position:relative;isolation:isolate;text-align:left;overflow:hidden;max-width:670px;margin:20px auto 8px;padding:clamp(18px,4.5vw,34px);background:radial-gradient(ellipse at 48% 30%,#fcf8ec,#f1e4c7 100%);border:3px double #b48b47;border-radius:2px;color:#352c1e;box-shadow:0 7px 20px #0002;font-family:"Libre Baskerville",Georgia,serif;font-size:13px;line-height:1.85}
+.founder-letter-eyebrow{display:block;text-align:center;color:#7b633e;font-size:9px;letter-spacing:.08em}
+#view .founder-letter h3{margin:11px 0 23px;color:#294236;font-family:"IM Fell English",Georgia,serif;font-size:clamp(26px,5vw,35px);line-height:1.12;text-align:center}
+.founder-letter h3::after{content:"";display:block;width:60px;height:1px;background:#b48b47;margin:15px auto 0}
+.founder-letter p{margin:13px 0;color:#352c1e;line-height:1.85}
+.founder-letter .founder-letter-greeting{font-family:"IM Fell English",Georgia,serif;font-size:19px;color:#294236;font-style:italic}
+.founder-letter-signature{text-align:right;margin:24px 0 0!important;padding-top:13px;border-top:1px solid #b48b4760}
+.founder-letter-signature strong{display:block;color:#294236;font:italic 400 28px/1.1 "IM Fell English",Georgia,serif}
+.founder-letter-signature span{display:block;color:#7b633e;font-size:11px;margin-top:3px}
+#view .founder-missive{display:block;border:2px solid #b48b47;background:linear-gradient(145deg,#b48b4715,transparent);padding:16px;margin:14px 0}
+.founder-missive>strong{display:block;font-family:"IM Fell English",Georgia,serif;font-size:22px;color:var(--ink)}
+.founder-missive .founder-letter{margin:14px auto;max-width:none}
+.founder-toast{border:3px double #b48b47!important;background:radial-gradient(ellipse at 50% 0%,#fcf8ec,#f0e4c9)!important}
+.founder-toast .founder-medal-art{width:96px;margin:6px auto}
+.founder-toast .founder-medal-number{font-size:23px}
+.founder-toast .founder-medal-art::after{font-size:6px}
+@media(max-width:400px){.founder-distinction{padding-inline:10px}.founder-letter{padding:16px;font-size:12px}.founder-letter-eyebrow{font-size:8px}.founder-description{font-size:13px}}
