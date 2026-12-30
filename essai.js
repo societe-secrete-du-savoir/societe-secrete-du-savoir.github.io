@@ -41,12 +41,12 @@
     return {count,best};
   }
   function intro() {
-    return `<div class="intro center"><div class="seal" aria-hidden="true">✦</div><p class="eyebrow">Essai sans compte</p><h1 tabindex="-1">La Première Épreuve</h1>
-      <p class="lead">Avant d’ouvrir les portes du Cercle, découvrez ce que votre esprit curieux peut accomplir.</p>
+    return `<div class="intro center"><div class="seal" aria-hidden="true">✦</div><p class="eyebrow">Découverte gratuite · Sans compte</p><h1 tabindex="-1">La Première Épreuve</h1>
+      <p class="lead">Le savoir se partage, il ne s’achète pas. Découvrez huit questions de culture générale, en toute liberté.</p>
       <div class="facts"><div><strong>8</strong><span>questions variées</span></div><div><strong>~ 3 min</strong><span>à votre rythme</span></div><div><strong>1</strong><span>bilan personnel</span></div></div>
       <p>Chaque réponse révèle une anecdote. À la fin, découvrez votre résultat et les disciplines que vous avez réussies.</p>
-      <div class="actions"><button type="button" class="primary" data-start>Commencer l’épreuve</button></div>
-      <p class="note">Un essai par navigateur. Vos réponses restent sur cet appareil, sans compte ni inscription au Panthéon.${storage.kind!=='localStorage'?' La sauvegarde durable est indisponible dans ce navigateur.':''}</p></div>`;
+      <div class="actions"><button type="button" class="primary" data-start>Jouer gratuitement</button></div>
+      <p class="note">Une partie de découverte par navigateur. Pour continuer, créez un compte gratuit. Vos réponses restent sur cet appareil et ne comptent pas au Panthéon.${storage.kind!=='localStorage'?' La sauvegarde durable est indisponible dans ce navigateur.':''}</p></div>`;
   }
   function questionView() {
     const i=state.step, q=questions[i], selected=state.answers[i], answered=selected!==undefined, ok=selected===q.correct;
@@ -66,9 +66,9 @@
       <div class="result-label">${rank[0]}</div><p>${rank[1]}</p></div>
       <div class="result-stats"><div><strong>${best}</strong><span>Meilleure série</span></div><div><strong>${wrong}</strong><span>${wrong===0?'Erreur':wrong===1?'Réponse à découvrir':'Réponses à découvrir'}</span></div></div>
       ${successes.length?`<p><strong style="color:var(--gold)">Disciplines réussies :</strong> ${successes.join(' · ')}</p>`:'<p>Chaque correction vous permet de repartir avec de nouvelles connaissances.</p>'}
-      <div class="join-panel"><h3>Les portes sont ouvertes.</h3><p>Devenez membre gratuitement pour explorer les Épreuves, choisir vos disciplines, gagner du prestige et défier vos amis.</p>
-        <div class="actions"><a class="button primary" href="./?access=signup">Rejoindre Le Cercle</a><a class="button" href="./?access=login">Déjà membre ?</a></div>
-        <p class="note">Votre essai est terminé. Ce bilan de découverte ne compte pas dans le classement ; le prestige commence avec votre compte.</p></div>
+      <div class="join-panel"><h3>Le savoir se partage, il ne s’achète pas.</h3><p>Le Cercle est entièrement gratuit. Créez votre carte de membre pour explorer les Épreuves, gagner du prestige et défier vos amis. Sans abonnement payant, sans carte bancaire et sans publicité.</p>
+        <div class="actions"><a class="button primary" href="./?access=signup">Créer mon compte gratuit</a><a class="button" href="./?access=login">Déjà membre ?</a></div>
+        <p class="note">Votre partie de découverte est terminée, mais l’aventure reste gratuite. Ce bilan ne compte pas dans le classement ; le prestige commence avec votre compte.</p></div>
       <details><summary>Revoir les ${TOTAL} questions et leurs anecdotes</summary><ol class="review">${questions.map((q,i)=>`<li><strong>${i+1}. ${q.prompt}</strong>
       <p class="${state.answers[i]===q.correct?'mark-good':'mark-bad'}">${state.answers[i]===q.correct?'✓ Bonne réponse':'Votre réponse : '+q.options[state.answers[i]]}</p>
       <p><b>Réponse :</b> ${q.options[q.correct]}</p><p>${q.fact}</p></li>`).join('')}</ol></details><div class="actions"><a href="./">Retour à l’accueil</a></div>`;
